@@ -9,13 +9,13 @@ export function effectsForLayer(layer,overlay=false){
  const catalog=layer==='frame'?BORDER_EFFECTS:BACKGROUND_EFFECTS;
  return overlay?catalog.filter(effect=>effect!=='Custom strip'):catalog;
 }
-export const FONTS=['Pixel','Arcade','Condensed','Heavy','Obsidian','Tech','Serif','Vanilla','Custom bitmap'];
+export const FONTS=['Pixel','Arcade','Condensed','Heavy','Obsidian','Tech','Serif','Vanilla','Custom bitmap','Custom TTF'];
 export const PATTERNS=['Compass','Runes','Grid','Solid','Diagonal','Checker','Circuit','Hex','Stars','Weave','Crosshatch'];
 export const BORDERS=['Crystal','Double','Plain','Beveled','Ornate','Runic','Notched','Circuit','Gold inlay','Thorn','Minimal','Dotted'];
 export const EASINGS=['Linear','Smooth','Ease in','Ease out','Ease in-out','Sine','Step'];
 export const TITLE_EFFECTS=['None','Wave','Jiggle','Float','Sway','Orbit','Bounce','Ripple','Tremor','Pendulum','Cascade'];
 const row=(text,color='#d4c8bc',italic=false)=>({text,color,italic,bold:false});
-export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',background_slice:9,background_stretch:false,frame_slice:16,frame_stretch:true,background_glyph_text:'0123456789',frame_glyph_text:'0123456789',background_glyph_color:'#ff3030',frame_glyph_color:'#ff3030',background_glyph_scale:1,frame_glyph_scale:1,background_glyph_opacity:35,frame_glyph_opacity:35,background_glyph_direction:'Up',frame_glyph_direction:'Up',lore_variants:[],active_lore_variant:'',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_chars:'',custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
+export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',background_slice:9,background_stretch:false,frame_slice:16,frame_stretch:true,background_glyph_text:'0123456789',frame_glyph_text:'0123456789',background_glyph_color:'#ff3030',frame_glyph_color:'#ff3030',background_glyph_scale:1,frame_glyph_scale:1,background_glyph_opacity:35,frame_glyph_opacity:35,background_glyph_direction:'Up',frame_glyph_direction:'Up',lore_variants:[],active_lore_variant:'',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_ttf:'',custom_font_chars:'',custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
 export const PRESETS={
  Terminus:DEFAULT,
  'Eradicator Mk II':{...DEFAULT,title:'ERADICATOR MK. II',style:'smpcore:eradicator_mk_ii_tooltip',item:'minecraft:netherite_sword',model:'smpcore:crucible',title_color:'#ff4949',title_bottom:'#9c101b',outline:'#8a151c',background:'#10080c',motif:'#2b1017',frame:'#a9272a',corners:'#530b17',pattern:'Runes',border_type:'Plain',background_effect:'None',frame_effect:'Traveling light',lore:[row('Forged from an Argent Core.','#a29a9a',true),row(''),row('Repair with Argent Cores.','#b8b0b0')]},
@@ -59,6 +59,7 @@ export function validate(d) {
  if(!Array.isArray(d.animation_keys)||d.animation_keys.length>100||d.animation_keys.some(k=>!Array.isArray(k)||k.length!==2||!Number.isInteger(+k[0])||!Number.isInteger(+k[1])||k[0]<0||k[0]>99||k[1]<0||k[1]>100))throw Error('Invalid animation keys');
  if(!TITLE_EFFECTS.includes(d.title_effect)||d.text_amplitude<0||d.text_amplitude>4||!Number.isInteger(+d.text_cycles)||d.text_cycles<1||d.text_cycles>12)throw Error('Invalid title motion');
  if(d.font==='Custom bitmap'&&(!d.custom_font_png||!d.custom_font_chars||new Set(Array.from(d.custom_font_chars)).size!==Array.from(d.custom_font_chars).length||d.custom_font_height<1||d.custom_font_ascent<0||d.custom_font_ascent>d.custom_font_height))throw Error('Import a bitmap font and its unique glyph characters');
+ if(d.font==='Custom TTF'&&(typeof d.custom_font_ttf!=='string'||!d.custom_font_ttf||d.custom_font_ttf.length>2796204))throw Error('Import a TTF font up to 2 MiB');
  return d
 }
 export function normalize(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Not a tooltip design');return validate({...clone(DEFAULT),...raw})}
@@ -72,7 +73,9 @@ export function imageData(base64){if(!base64)return Promise.resolve(null);if(ima
 export async function loadDesignAssets(d){
  const result={};for(const k of ['custom_background','custom_frame','background_strip','frame_strip','custom_font_png'])if(d[k]){
   const im=await imageData(d[k]);if(k==='custom_font_png'){if(im.width%Array.from(d.custom_font_chars).length!==0||im.height>512||im.width>8192)throw Error('Font strip width must divide by glyph count')}else if(im.width!==100|| (k.endsWith('_strip')?(im.height%100||im.height<200||im.height>6400):im.height!==100))throw Error(k+' must be a 100px sprite or 2-64 frame strip');result[k]=im;
- } return result
+ }
+ if(d.font==='Custom TTF'&&d.custom_font_ttf)result.titleTypeface=await loadTitleTypeface(d.custom_font_ttf);
+ return result
 }
 const baseCache=new WeakMap();
 function motifAt(pattern,x,y){
@@ -207,11 +210,81 @@ export function animated(base,d,layer,index,assets={}){
  }
  return out;
 }
-const builtinFont=font=>font!=='Vanilla'&&font!=='Custom bitmap';
+let lastTypeface;
+let typefaceId=0;
+function loadTitleTypeface(source){
+ if(lastTypeface?.source===source)return lastTypeface.ready;
+ const face=new FontFace('TooltipTitle'+(++typefaceId),'url(data:font/ttf;base64,'+source+')');
+ const ready=face.load().then(()=>face,()=>{throw Error('Could not load the TTF font')});
+ lastTypeface={source,ready};
+ return ready;
+}
+const builtinFont=font=>font!=='Vanilla'&&font!=='Custom bitmap'&&font!=='Custom TTF';
+
+function styledGlyphStrip(d,source,columns){
+ const width=source.width/columns,height=source.height;
+ const output=canvas((width+2)*columns,height+2),g=output.getContext('2d');
+ for(let i=0;i<columns;i++){
+  const glyph=canvas(width+2,height+2),ink=glyph.getContext('2d');
+  ink.drawImage(source,i*width,0,width,height,1,1,width,height);
+  const pixels=ink.getImageData(0,0,glyph.width,glyph.height).data;
+  let top=height,bottom=1;
+  for(let y=1;y<=height;y++){
+   for(let x=1;x<=width;x++)if(pixels[(y*glyph.width+x)*4+3]){
+    top=Math.min(top,y);
+    bottom=Math.max(bottom,y);
+   }
+  }
+  if(bottom<top)continue;
+  const gradient=ink.createLinearGradient(0,top+.5,0,Math.max(top+1,bottom)+.5);
+  gradient.addColorStop(0,d.title_color);
+  gradient.addColorStop(1,d.title_bottom);
+  ink.globalCompositeOperation='source-in';
+  ink.fillStyle=gradient;
+  ink.fillRect(0,0,glyph.width,glyph.height);
+  const outline=canvas(glyph.width,glyph.height),edge=outline.getContext('2d');
+  for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)edge.drawImage(glyph,x,y);
+  edge.globalCompositeOperation='source-in';
+  edge.fillStyle=d.outline;
+  edge.fillRect(0,0,outline.width,outline.height);
+  const offset=i*glyph.width;
+  g.drawImage(outline,offset,0);
+  g.drawImage(glyph,offset,0);
+ }
+ return output;
+}
+
+function ttfAtlas(d,face){
+ if(!face)return null;
+ const chars=[...new Set(Array.from(d.title).filter(ch=>!(/\s/u).test(ch)))];
+ if(!chars.length)return null;
+ document.fonts.add(face);
+ try{
+  const font='14px '+face.family,measure=canvas(1,1).getContext('2d');
+  measure.font=font;
+  const metrics=chars.map(ch=>measure.measureText(ch));
+  const ascent=Math.max(1,...metrics.map(metric=>Math.ceil(metric.actualBoundingBoxAscent)));
+  const descent=Math.max(0,...metrics.map(metric=>Math.ceil(metric.actualBoundingBoxDescent)));
+  const width=Math.max(1,...metrics.map(metric=>Math.ceil(Math.max(0,metric.actualBoundingBoxLeft))+Math.ceil(Math.max(0,metric.actualBoundingBoxRight))));
+  const source=canvas(width*chars.length,ascent+descent),g=source.getContext('2d');
+  g.font=font;
+  g.textBaseline='alphabetic';
+  chars.forEach((ch,i)=>g.fillText(ch,i*width+Math.ceil(Math.max(0,metrics[i].actualBoundingBoxLeft)),ascent));
+  const atlas=styledGlyphStrip(d,source,chars.length);
+  return {canvas:atlas,chars,height:atlas.height,ascent:ascent+1};
+ } finally {
+  document.fonts.delete(face);
+ }
+}
 export function fontAtlas(d,assets={}){
  if(d.font==='Vanilla')return null;
+ if(d.font==='Custom TTF')return ttfAtlas(d,assets.titleTypeface);
  if(d.font==='Custom bitmap'){
-  const im=assets.custom_font_png;if(!im)return null;const c=canvas(im.width,im.height);c.getContext('2d').drawImage(im,0,0);return{canvas:c,chars:Array.from(d.custom_font_chars),height:+d.custom_font_height,ascent:+d.custom_font_ascent}
+  const im=assets.custom_font_png,chars=Array.from(d.custom_font_chars);
+  if(!im||!chars.length||im.width%chars.length)return null;
+  const c=canvas(im.width,im.height);
+  c.getContext('2d').drawImage(im,0,0);
+  return {canvas:styledGlyphStrip(d,c,chars.length),chars,height:+d.custom_font_height,ascent:+d.custom_font_ascent};
  }
  const chars=Array.from(new Set(Array.from(d.title.toUpperCase()).filter(c=>glyphs[c])));if(!chars.length)return null;
  const kind=d.font,cell=kind==='Pixel'?14:24,cellH=kind==='Pixel'?18:20;
