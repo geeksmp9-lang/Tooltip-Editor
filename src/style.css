@@ -2,3 +2,16 @@
 .library-actions{display:flex;gap:5px;flex-wrap:wrap}.library-actions .subbutton{flex:1;justify-content:center;font-size:11px;white-space:nowrap}.library-count{font-size:11px;color:var(--muted)}.preset .section-heading label{font-size:10px;letter-spacing:1.3px;color:var(--muted);font-weight:700}.save-state{color:#a5cdb5}.save-state.save-error{color:#fcb0b0}.loading-library{padding:32px;color:var(--muted)}.inspector{max-height:none}.preset select{height:35px}.preset{gap:8px}
 
 \n.layer{border:1px solid var(--line);padding:12px;border-radius:7px;display:flex;flex-direction:column;gap:10px}.check-field{display:flex;align-items:center;gap:7px;color:var(--text);font-size:12px}.check-field input[type=checkbox]{accent-color:var(--violet);width:15px!important;height:15px!important;padding:0!important}
+
+/* Keep the two work surfaces independently scrollable while the toolbar stays visible. */
+@media(min-width:761px){
+  .app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .app>header,.app>footer{flex:0 0 auto}
+  .workspace{flex:1 1 0;min-height:0;overflow:hidden;grid-template-rows:minmax(0,1fr)}
+  .workspace>aside,.workspace>main{min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-color:#414656 transparent;scrollbar-width:thin}
+  .workspace>aside>.preset,.workspace>aside>nav,.workspace>aside>.inspector{flex:0 0 auto}
+  .workspace>aside>.inspector{max-height:none;overflow:visible}
+  .workspace>main>*{flex-shrink:0}
+  .workspace>main>.stage{flex:1 0 325px}
+}
+@media(max-width:760px){.workspace>aside>.inspector{max-height:60vh;overflow-y:auto;overscroll-behavior:contain}}
