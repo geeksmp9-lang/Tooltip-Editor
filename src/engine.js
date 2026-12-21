@@ -4,18 +4,31 @@ export const EFFECTS=['None','Scroll up','Scroll down','Scroll left','Scroll rig
 // Keep the full legacy catalog for importing and rendering saved designs.
 // The editor offers a smaller catalog tailored to the geometry of each sprite.
 export const BACKGROUND_EFFECTS=EFFECTS.filter(effect=>!['Traveling light','Orbit','Aurora'].includes(effect));
-export const BORDER_EFFECTS=EFFECTS.filter(effect=>!effect.startsWith('Scroll ')&&!['Rain','Ripple','Scanline','Glitch'].includes(effect));
-export function effectsForLayer(layer,overlay=false){
+export const BORDER_EFFECTS=EFFECTS.filter(effect=>!effect.startsWith('Scroll ')&&!['Rain','Ripple','Scanline','Glitch','Glyph scroll','Static'].includes(effect));
+export function effectsForLayer(layer,overlay=false,primary='None'){
  const catalog=layer==='frame'?BORDER_EFFECTS:BACKGROUND_EFFECTS;
- return overlay?catalog.filter(effect=>effect!=='Custom strip'):catalog;
+ return overlay?catalog.filter(effect=>effect!=='Custom strip'&&(effect==='None'||effect!==primary)):catalog;
 }
 export const FONTS=['Pixel','Arcade','Condensed','Heavy','Obsidian','Tech','Serif','Vanilla','Custom bitmap','Custom TTF'];
 export const PATTERNS=['Compass','Runes','Grid','Solid','Diagonal','Checker','Circuit','Hex','Stars','Weave','Crosshatch'];
 export const BORDERS=['Crystal','Double','Plain','Beveled','Ornate','Runic','Notched','Circuit','Gold inlay','Thorn','Minimal','Dotted'];
+const patternFamilies = ['Grid','Diagonal','Checker','Circuit','Hex','Stars','Fire','Waves','Crosshatch','Bricks'];
+const patternSpacing = [6,8,10,12,14,16,18,20,22,24];
+const patternPresets = new Map(patternFamilies.flatMap(family => patternSpacing.map(step =>
+ [family+' / '+step+' px', {family,step}])));
+
+const frameEdges = ['Single','Double rail','Triple rail','Dashed','Dotted','Stitched','Beveled','Inset','Spiked','Channel'];
+const frameCorners = ['Square','Brackets','Diamond','Cross','Bolt','Arrow','Steps','Ring','Chevron','Gem'];
+const framePresets = new Map(frameEdges.flatMap(edge => frameCorners.map(corner =>
+ [edge+' / '+corner, {edge,corner}])));
+
+PATTERNS.push(...patternPresets.keys());
+BORDERS.push(...framePresets.keys());
+
 export const EASINGS=['Linear','Smooth','Ease in','Ease out','Ease in-out','Sine','Step'];
 export const TITLE_EFFECTS=['None','Wave','Jiggle','Float','Sway','Orbit','Bounce','Ripple','Tremor','Pendulum','Cascade'];
 const row=(text,color='#d4c8bc',italic=false)=>({text,color,italic,bold:false});
-export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',background_slice:9,background_stretch:false,frame_slice:16,frame_stretch:true,background_glyph_text:'0123456789',frame_glyph_text:'0123456789',background_glyph_color:'#ff3030',frame_glyph_color:'#ff3030',background_glyph_scale:1,frame_glyph_scale:1,background_glyph_opacity:35,frame_glyph_opacity:35,background_glyph_direction:'Up',frame_glyph_direction:'Up',lore_variants:[],active_lore_variant:'',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_ttf:'',custom_font_chars:'',custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
+export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',background_slice:9,background_stretch:false,frame_slice:16,frame_stretch:true,background_glyph_text:'0123456789',frame_glyph_text:'0123456789',background_glyph_color:'#ff3030',frame_glyph_color:'#ff3030',background_glyph_scale:1,frame_glyph_scale:1,background_glyph_opacity:35,frame_glyph_opacity:35,background_glyph_direction:'Up',frame_glyph_direction:'Up',lore_variants:[],active_lore_variant:'',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_ttf:'',custom_font_chars:'',title_size:0,lore_size:8,custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
 export const PRESETS={
  Terminus:DEFAULT,
  'Eradicator Mk II':{...DEFAULT,title:'ERADICATOR MK. II',style:'smpcore:eradicator_mk_ii_tooltip',item:'minecraft:netherite_sword',model:'smpcore:crucible',title_color:'#ff4949',title_bottom:'#9c101b',outline:'#8a151c',background:'#10080c',motif:'#2b1017',frame:'#a9272a',corners:'#530b17',pattern:'Runes',border_type:'Plain',background_effect:'None',frame_effect:'Traveling light',lore:[row('Forged from an Argent Core.','#a29a9a',true),row(''),row('Repair with Argent Cores.','#b8b0b0')]},
@@ -33,12 +46,14 @@ export function clone(d){return JSON.parse(JSON.stringify(d))}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), mod=(x,n)=>((x%n)+n)%n;
 export const scalingFor=(d,layer)=>({border:clamp(Math.floor(+(d[layer+'_slice']??(layer==='background'?9:16)))||1,1,49),stretch:d[layer+'_stretch']??layer==='frame'});
 export const loreFor=d=>(d.lore_variants??[]).find(v=>v.id===d.active_lore_variant)?.lore??d.lore;
-function validateLore(lines){if(!Array.isArray(lines)||lines.length>64)throw Error('Use no more than 64 lore lines');for(const r of lines)if(!r||typeof r.text!=='string'||r.text.length>180||/[\r\n]/.test(r.text)||!/^#[0-9a-f]{6}$/i.test(r.color))throw Error('Invalid lore line')}
+const loreSizeValid=size=>Number.isInteger(size)&&size>=5&&size<=9;
+function validateLore(lines){if(!Array.isArray(lines)||lines.length>64)throw Error('Use no more than 64 lore lines');for(const r of lines)if(!r||(r.size!=null&&!loreSizeValid(r.size))||typeof r.text!=='string'||r.text.length>180||/[\r\n]/.test(r.text)||!/^#[0-9a-f]{6}$/i.test(r.color))throw Error('Invalid lore line')}
 export function validate(d) {
  const id=/^[a-z0-9_.-]+:[a-z0-9_./-]+$/;
  for(const k of ['style','item','model']) if((k!=='model'||d[k])&&(!id.test(d[k])||d[k].split(':')[1].split('/').some(x=>!x||x==='.'||x==='..')))throw Error('Invalid '+k+' identifier');
  if(typeof d.title!=='string'||!d.title.trim()||d.title.length>80||/[\r\n]/.test(d.title))throw Error('Title must be 1-80 characters');
  for(const k of ['title_color','title_bottom','outline','background','motif','frame','corners'])if(!/^#[0-9a-f]{6}$/i.test(d[k]))throw Error('Invalid '+k+' color');
+ if(!loreSizeValid(d.lore_size??8)||!(Number.isInteger(d.title_size??0)&&(d.title_size??0)>=0&&(d.title_size??0)<=20))throw Error('Invalid text size');
  validateLore(d.lore);
  const variants=d.lore_variants??[];if(!Array.isArray(variants)||variants.length>24)throw Error('Use no more than 24 lore variants');
  const ids=new Set();for(const v of variants){if(!v||typeof v.id!=='string'||!v.id||ids.has(v.id)||typeof v.name!=='string'||!v.name.trim()||v.name.length>50)throw Error('Invalid lore variant');ids.add(v.id);validateLore(v.lore)}
@@ -78,7 +93,23 @@ export async function loadDesignAssets(d){
  return result
 }
 const baseCache=new WeakMap();
-function motifAt(pattern,x,y){
+function motifAt(pattern,x,y,preset){
+ if(preset){
+  const {family,step}=preset,a=x%step,b=y%step,half=step/2;
+  switch(family){
+   case 'Grid': return a===0||b===0;
+   case 'Diagonal': return (x+y)%step===0;
+   case 'Checker': return (Math.floor(x/half)+Math.floor(y/half))%2===0;
+   case 'Circuit': return (a===1&&b<=half)||(b===half&&a>=1)||(a===half&&b>=half)||a===half+1&&b===1;
+   case 'Hex': return (b===0||b===step-1)&&Math.abs(a-half)<=step/3||Math.abs(a-half)===Math.floor(step/3)+Math.min(b,step-1-b,2);
+   case 'Stars': return Math.abs(a-half)+Math.abs(b-half)<=1||a===1&&b===1;
+   case 'Fire': return b>half&&Math.abs(a-half)<=Math.floor((b-half)/2)||a===half-2&&b===half-1;
+   case 'Waves': return b===Math.round(half+Math.sin(a*Math.PI/half)*step/4);
+   case 'Crosshatch': return (x+y)%step===0||(x-y)%step===0;
+   case 'Bricks': return b===0||(x+(Math.floor(y/step)%2)*half)%step===0;
+  }
+ }
+
  const dx=mod(x-9,20)-10,dy=mod(y-9,20)-10,dist=Math.abs(dx)+Math.abs(dy);
  switch(pattern){
  case 'Compass':return dist===6||dx===0&&Math.abs(dy)>=4&&Math.abs(dy)<=8||dy===0&&Math.abs(dx)>=4&&Math.abs(dx)<=8;
@@ -94,15 +125,48 @@ function motifAt(pattern,x,y){
  default:return false;
  }
 }
+const cornerShapes={
+ Square:['111','101','111'], Brackets:['1111','1000','1000','1000'],
+ Diamond:['00100','01010','10001','01010','00100'],
+ Cross:['00100','00100','11111','00100','00100'],
+ Bolt:['0011','0110','1111','0010','0100'],
+ Arrow:['10000','11000','11100','11000','10000'],
+ Steps:['11000','01100','00110','00011'],
+ Ring:['01110','10001','10001','10001','01110'],
+ Chevron:['10001','01010','00100'],
+ Gem:['01110','11111','11111','01110','00100'],
+};
+function drawFramePreset(g,d,{edge,corner}){
+ const rails={
+  Single:[[9,1]],'Double rail':[[8,1],[11,1]],'Triple rail':[[7,1],[9,1],[11,1]],
+  Dashed:[[9,1,5,3]],Dotted:[[9,1,1,3]],Stitched:[[8,1,2,5],[10,1,2,5,3]],
+  Beveled:[[8,2],[10,1]],Inset:[[11,2]],Spiked:[[9,1],[8,1,1,5],[10,1,1,5,2]],
+  Channel:[[7,1],[9,2],[12,1]],
+ };
+ rails[edge].forEach(([inset,thickness,on=1,off=0,phase=0],i)=>{
+  for(let n=13;n<=86;n++)if((n-13+phase)%(on+off)<on)
+   for(let t=0;t<thickness;t++){
+    const p=inset+t,color=i%2?d.corners:d.frame;
+    for(const [x,y] of [[n,p],[n,99-p],[p,n],[99-p,n]])pixel(g,x,y,color);
+   }
+ });
+ for(const x of [7,92])for(const y of [7,92])
+  cornerShapes[corner].forEach((row,dy)=>Array.from(row).forEach((bit,dx)=>{
+   if(bit==='1')pixel(g,x+(x===7?dx:-dx),y+(y===7?dy:-dy),d.corners);
+  }));
+}
 export function baseSprites(d,assets={}){
  const cached=baseCache.get(d);if(cached?.assets===assets)return cached.sprites;
  const bg=canvas(100,100),frame=canvas(100,100),g=bg.getContext('2d'),f=frame.getContext('2d');
  const alpha=clamp(+d.opacity,0,255)/255;
  g.fillStyle=css(rgb(d.background),alpha);g.fillRect(8,8,84,84);
- if(d.pattern!=='Solid')for(let y=8;y<92;y++)for(let x=8;x<92;x++)if(motifAt(d.pattern,x,y)){g.clearRect(x,y,1,1);pixel(g,x,y,css(rgb(d.motif),alpha))}
+ const patternPreset=patternPresets.get(d.pattern);
+ if(d.pattern!=='Solid')for(let y=8;y<92;y++)for(let x=8;x<92;x++)if(motifAt(d.pattern,x,y,patternPreset)){g.clearRect(x,y,1,1);pixel(g,x,y,css(rgb(d.motif),alpha))}
  const stroke=(inset,color)=>{f.strokeStyle=color;f.strokeRect(inset+.5,inset+.5,99-2*inset,99-2*inset)};
  const type=d.border_type;
- if(type==='Minimal'){for(let n=8;n<16;n++)for(const [x,y] of [[n,8],[8,n],[99-n,8],[91,n],[n,91],[8,99-n],[99-n,91],[91,99-n]])pixel(f,x,y,d.frame)}
+ const framePreset=framePresets.get(type);
+ if(framePreset)drawFramePreset(f,d,framePreset);
+ else if(type==='Minimal'){for(let n=8;n<16;n++)for(const [x,y] of [[n,8],[8,n],[99-n,8],[91,n],[n,91],[8,99-n],[99-n,91],[91,99-n]])pixel(f,x,y,d.frame)}
  else if(type==='Dotted'){for(let n=9;n<=90;n+=3)for(const[x,y] of [[n,9],[n,90],[9,n],[90,n]])pixel(f,x,y,d.frame)}
  else{stroke(9,d.frame);if(['Double','Ornate','Gold inlay','Beveled','Circuit','Runic'].includes(type))stroke(7,d.corners);}
  if(type==='Beveled'||type==='Gold inlay'){stroke(8,type==='Gold inlay'?d.title_color:css(mix(rgb(d.frame),[255,255,255],.3)));stroke(10,css(mix(rgb(d.frame),[0,0,0],.5)))}
@@ -276,7 +340,7 @@ function ttfAtlas(d,face){
   document.fonts.delete(face);
  }
 }
-export function fontAtlas(d,assets={}){
+function originalFontAtlas(d,assets={}){
  if(d.font==='Vanilla')return null;
  if(d.font==='Custom TTF')return ttfAtlas(d,assets.titleTypeface);
  if(d.font==='Custom bitmap'){
@@ -311,13 +375,43 @@ export function fontAtlas(d,assets={}){
  });
  return{canvas:c,chars,height:14,ascent:11}
 }
+export function fontAtlas(d,assets={}){
+ const atlas=originalFontAtlas(d,assets);
+ if(!d.title_size)return atlas;
+ if(!atlas&&d.font==='Vanilla'){
+  const page=textGlyphPages([d.title])[0];
+  if(!page)return null;
+  const strip=canvas(page.chars.length*14,9),g=strip.getContext('2d');
+  page.chars.forEach((_,i)=>g.drawImage(page.canvas,(i%16)*14,Math.floor(i/16)*9,14,9,i*14,0,14,9));
+  return {canvas:strip,chars:page.chars,height:d.title_size,ascent:Math.round(d.title_size*7/8)};
+ }
+ return atlas?{...atlas,height:d.title_size,ascent:Math.round(atlas.ascent*d.title_size/atlas.height)}:null;
+}
+const loreSize=(d,r)=>r.size??d.lore_size??8;
+const loreFont=(d,size)=>d.style+'_lore_'+size;
+function textGlyphPages(lines){
+ const chars=[...new Set(Array.from(lines.join('')).filter(ch=>!(/\s/u).test(ch)&&ch!=='\0'))];
+ const pages=[];
+ for(let start=0;start<chars.length;start+=192){
+  const letters=chars.slice(start,start+192),c=canvas(14*16,9*Math.ceil(letters.length/16));
+  const g=c.getContext('2d');
+  g.font='8px monospace';
+  g.textBaseline='alphabetic';
+  g.fillStyle='#ffffff';
+  letters.forEach((ch,i)=>g.fillText(ch,(i%16)*14,Math.floor(i/16)*9+7,13));
+  const rows=[];
+  for(let i=0;i<letters.length;i+=16)rows.push(letters.slice(i,i+16).join('')+'\0'.repeat(Math.max(0,16-(letters.length-i))));
+  pages.push({canvas:c,chars:letters,rows});
+ }
+ return pages;
+}
 export function textName(d,atlas){const name={text:builtinFont(d.font)?d.title.toUpperCase():d.title,color:atlas?'#ffffff':d.title_color,italic:false};if(atlas){name.font=d.style;name.shadow_color=0}return name}
 async function marker(style){const b=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(style)));return[160+b[0]%96,160+b[1]%96]}
 const motion=d=>d.title_effect!=='None'&&+d.text_amplitude>0;
 export async function command(d,assets={}){
  validate(d);const atlas=fontAtlas(d,assets),name=textName(d,atlas);
  if(motion(d)){const[r,g]=await marker(d.style),hex=n=>n.toString(16).padStart(2,'0');name.extra=Array.from(name.text).map((ch,i)=>({text:ch,color:'#'+hex(r)+hex(g)+hex(100+i)}));name.text='';name.shadow_color=0}
- const comps=['minecraft:tooltip_style='+JSON.stringify(d.style),'minecraft:custom_name='+JSON.stringify(name),'minecraft:lore='+JSON.stringify(loreFor(d).map(r=>({text:r.text,color:r.color,bold:!!r.bold,italic:!!r.italic})))];
+ const comps=['minecraft:tooltip_style='+JSON.stringify(d.style),'minecraft:custom_name='+JSON.stringify(name),'minecraft:lore='+JSON.stringify(loreFor(d).map(r=>({text:r.text,color:r.color,bold:!!r.bold,italic:!!r.italic,...(loreSize(d,r)===8?{}:{font:loreFont(d,loreSize(d,r))})})))];
  if(d.model)comps.push('minecraft:item_model='+JSON.stringify(d.model));return '/give @s '+d.item+'['+comps.join(',')+']'
 }
 export function offset(d,phase,i){const t=TAU*phase*d.text_cycles,p=i*.73,a=+d.text_amplitude;switch(d.title_effect){
@@ -356,7 +450,14 @@ export const previewAnimated=d=>layerActive(d,'background')||layerActive(d,'fram
 // Sprite caches are bounded by 64 frames; complete frame caching is capped at 12 MiB.
 export function createPreviewRenderer(d,assets={},ascii=null){
  const atlas=fontAtlas(d,assets),parts=titleParts(d,atlas,ascii),staticTitle=titleImage(d,parts,0);
- const lore=loreFor(d).map(r=>textImage(r.text,r.color,r.italic,r.bold,ascii));
+ const lore=loreFor(d).map(r=>{
+  const size=loreSize(d,r),text=textImage(r.text,r.color,r.italic,r.bold,size===8?ascii:null);
+  if(size===8)return text;
+  const scaled=canvas(Math.max(1,Math.round(text.width*size/8)),11),g=scaled.getContext('2d');
+  g.imageSmoothingEnabled=false;
+  g.drawImage(text,0,0,scaled.width,Math.round(text.height*size/8));
+  return scaled;
+ });
  const rows=[staticTitle,...lore],bgScale=scalingFor(d,'background'),frameScale=scalingFor(d,'frame'),minSize=2*Math.max(bgScale.border,frameScale.border)+1;
  const w=Math.max(42,minSize,...rows.map(r=>r.width+24)),h=Math.max(36,minSize,rows.reduce((a,r)=>a+r.height+1,26));
  const bases=baseSprites(d,assets),count=clamp(Math.floor(+d.animation_frames)||2,2,64),frames=new Map(),spriteFrames={background:new Map(),frame:new Map()};
@@ -407,6 +508,18 @@ export async function pack(d,assets={},shaderSource=''){
   await add(base+'_'+layer+'.png',await png(sheet));await add(base+'_'+layer+'.png.mcmeta',JSON.stringify(meta))
  }
  if(atlas){await add('assets/'+ns+'/textures/font/'+path+'.png',await png(atlas.canvas));await add('assets/'+ns+'/font/'+path+'.json',JSON.stringify({providers:[{type:'bitmap',file:ns+':font/'+path+'.png',height:atlas.height,ascent:atlas.ascent,chars:[atlas.chars.join('')]},{type:'reference',id:'minecraft:default'}]}))}
+ const lines=[...d.lore,...(d.lore_variants??[]).flatMap(v=>v.lore)];
+ const customLines=lines.filter(r=>loreSize(d,r)!==8);
+ const sizes=new Set(customLines.map(r=>loreSize(d,r)));
+ if(sizes.size){
+  const pages=textGlyphPages(customLines.map(r=>r.text));
+  for(const [i,page] of pages.entries())await add('assets/'+ns+'/textures/font/'+path+'_lore_'+i+'.png',await png(page.canvas));
+  for(const size of sizes){
+   const providers=pages.map((page,i)=>({type:'bitmap',file:ns+':font/'+path+'_lore_'+i+'.png',height:size,ascent:Math.round(size*7/9),chars:page.rows}));
+   providers.push({type:'reference',id:'minecraft:default'});
+   await add('assets/'+ns+'/font/'+path+'_lore_'+size+'.json',JSON.stringify({providers}));
+  }
+ }
  if(motion(d))await add('assets/minecraft/shaders/core/text.vsh',await shader(d,shaderSource,atlas));
  return zip.close()
 }
