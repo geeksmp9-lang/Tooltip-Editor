@@ -3,7 +3,7 @@ configure({useWebWorkers:false});
 export const EFFECTS=['None','Scroll up','Scroll down','Scroll left','Scroll right','Scroll up-right','Scroll up-left','Scroll down-right','Scroll down-left','Pulse','Embers','Glitch','Color cycle','Traveling light','Shimmer','Scanline','Heartbeat','Aurora','Ripple','Sparks','Rain','Stars','Fire','Frost','Orbit','Static','Chromatic','Glyph scroll','Custom strip'];
 // Keep the full legacy catalog for importing and rendering saved designs.
 // The editor offers a smaller catalog tailored to the geometry of each sprite.
-export const BACKGROUND_EFFECTS=EFFECTS.filter(effect=>!['Traveling light','Orbit'].includes(effect));
+export const BACKGROUND_EFFECTS=EFFECTS.filter(effect=>!['Traveling light','Orbit','Aurora'].includes(effect));
 export const BORDER_EFFECTS=EFFECTS.filter(effect=>!effect.startsWith('Scroll ')&&!['Rain','Ripple','Scanline','Glitch'].includes(effect));
 export function effectsForLayer(layer,overlay=false){
  const catalog=layer==='frame'?BORDER_EFFECTS:BACKGROUND_EFFECTS;
