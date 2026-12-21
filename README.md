@@ -9,3 +9,7 @@ Copyright (c) 2026 GeekSMP. See LICENSE. Third-party dependencies retain their r
 
 ### Saved design library
 Designs, imported images, preview fonts and shaders are automatically stored in IndexedDB in the current browser. Create or duplicate designs, switch between them, and download/restore a JSON library backup to move to another device. Restoring merges new copies into the current library. No login or cloud uploads; clearing site data removes local saves. Avoid editing the library from multiple tabs at once.
+
+
+### Expanded effects
+Choose from 27 sprite effects, two stacked layers per sprite, independent intensity and cycle controls, 11 title motions, additional bitmap fonts and border/pattern options. Animated title effects still require a compatible text.vsh. Existing design fields and effect names remain supported.

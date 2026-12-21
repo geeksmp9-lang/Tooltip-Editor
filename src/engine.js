@@ -1,9 +1,13 @@
 import { ZipWriter, BlobWriter, BlobReader, TextReader, configure } from '@zip.js/zip.js';
 configure({useWebWorkers:false});
-export const EFFECTS=['None','Scroll up','Scroll down','Scroll left','Scroll right','Scroll up-right','Scroll up-left','Scroll down-right','Scroll down-left','Pulse','Embers','Glitch','Color cycle','Traveling light','Custom strip'];
-export const TITLE_EFFECTS=['None','Wave','Jiggle','Float','Sway'];
+export const EFFECTS=['None','Scroll up','Scroll down','Scroll left','Scroll right','Scroll up-right','Scroll up-left','Scroll down-right','Scroll down-left','Pulse','Embers','Glitch','Color cycle','Traveling light','Shimmer','Scanline','Heartbeat','Aurora','Ripple','Sparks','Rain','Stars','Fire','Frost','Orbit','Static','Chromatic','Custom strip'];
+export const FONTS=['Pixel','Arcade','Condensed','Heavy','Obsidian','Tech','Serif','Vanilla','Custom bitmap'];
+export const PATTERNS=['Compass','Runes','Grid','Solid','Diagonal','Checker','Circuit','Hex','Stars','Weave','Crosshatch'];
+export const BORDERS=['Crystal','Double','Plain','Beveled','Ornate','Runic','Notched','Circuit','Gold inlay','Thorn','Minimal','Dotted'];
+export const EASINGS=['Linear','Smooth','Ease in','Ease out','Ease in-out','Sine','Step'];
+export const TITLE_EFFECTS=['None','Wave','Jiggle','Float','Sway','Orbit','Bounce','Ripple','Tremor','Pendulum','Cascade'];
 const row=(text,color='#d4c8bc',italic=false)=>({text,color,italic,bold:false});
-export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_chars:'',custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
+export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_chars:'',custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
 export const PRESETS={
  Terminus:DEFAULT,
  'Eradicator Mk II':{...DEFAULT,title:'ERADICATOR MK. II',style:'smpcore:eradicator_mk_ii_tooltip',item:'minecraft:netherite_sword',model:'smpcore:crucible',title_color:'#ff4949',title_bottom:'#9c101b',outline:'#8a151c',background:'#10080c',motif:'#2b1017',frame:'#a9272a',corners:'#530b17',pattern:'Runes',border_type:'Plain',background_effect:'None',frame_effect:'Traveling light',lore:[row('Forged from an Argent Core.','#a29a9a',true),row(''),row('Repair with Argent Cores.','#b8b0b0')]},
@@ -11,17 +15,28 @@ export const PRESETS={
 };
 const rows='A:01110/10001/10001/11111/10001/10001/10001 B:11110/10001/10001/11110/10001/10001/11110 C:01111/10000/10000/10000/10000/10000/01111 D:11110/10001/10001/10001/10001/10001/11110 E:11111/10000/10000/11110/10000/10000/11111 F:11111/10000/10000/11110/10000/10000/10000 G:01111/10000/10000/10111/10001/10001/01111 H:10001/10001/10001/11111/10001/10001/10001 I:111/010/010/010/010/010/111 J:00111/00010/00010/00010/00010/10010/01100 K:10001/10010/10100/11000/10100/10010/10001 L:10000/10000/10000/10000/10000/10000/11111 M:10001/11011/10101/10101/10001/10001/10001 N:10001/11001/10101/10011/10001/10001/10001 O:01110/10001/10001/10001/10001/10001/01110 P:11110/10001/10001/11110/10000/10000/10000 Q:01110/10001/10001/10001/10101/10010/01101 R:11110/10001/10001/11110/10100/10010/10001 S:01111/10000/10000/01110/00001/00001/11110 T:11111/00100/00100/00100/00100/00100/00100 U:10001/10001/10001/10001/10001/10001/01110 V:10001/10001/10001/10001/10001/01010/00100 W:10001/10001/10001/10101/10101/11011/10001 X:10001/10001/01010/00100/01010/10001/10001 Y:10001/10001/01010/00100/00100/00100/00100 Z:11111/00001/00010/00100/01000/10000/11111 0:01110/10001/10011/10101/11001/10001/01110 1:010/110/010/010/010/010/111 2:01110/10001/00001/00010/00100/01000/11111 3:11110/00001/00001/01110/00001/00001/11110 4:00010/00110/01010/10010/11111/00010/00010 5:11111/10000/10000/11110/00001/00001/11110 6:01110/10000/10000/11110/10001/10001/01110 7:11111/00001/00010/00100/01000/01000/01000 8:01110/10001/10001/01110/10001/10001/01110 9:01110/10001/10001/01111/00001/00001/01110 .:0/0/0/0/0/0/1';
 const glyphs=Object.fromEntries(rows.split(' ').map(s=>{const [k,v]=s.split(':');return[k,v.split('/')]}));
+Object.assign(glyphs,Object.fromEntries(Object.entries({
+ '!':'1/1/1/1/1/0/1','?':'01110/10001/00001/00010/00100/00000/00100','-':'000/000/000/111/000/000/000',
+ '+':'00000/00100/00100/11111/00100/00100/00000',':':'0/1/1/0/1/1/0','/':'00001/00001/00010/00100/01000/10000/10000',
+ "'":'1/1/0/0/0/0/0','_':'00000/00000/00000/00000/00000/00000/11111',
+ '&':'01100/10010/10100/01000/10101/10010/01101','(':'001/010/100/100/100/010/001',')':'100/010/001/001/001/010/100'
+}).map(([k,v])=>[k,v.split('/')])));
 export function clone(d){return JSON.parse(JSON.stringify(d))}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), mod=(x,n)=>((x%n)+n)%n;
 export function validate(d) {
  const id=/^[a-z0-9_.-]+:[a-z0-9_./-]+$/;
  for(const k of ['style','item','model']) if((k!=='model'||d[k])&&(!id.test(d[k])||d[k].split(':')[1].split('/').some(x=>!x||x==='.'||x==='..')))throw Error('Invalid '+k+' identifier');
- if(typeof d.title!=='string'||!d.title.trim()||d.title.length>80||/[\r\n]/.test(d.title))throw Error('Title must be 1–80 characters');
+ if(typeof d.title!=='string'||!d.title.trim()||d.title.length>80||/[\r\n]/.test(d.title))throw Error('Title must be 1-80 characters');
  for(const k of ['title_color','title_bottom','outline','background','motif','frame','corners'])if(!/^#[0-9a-f]{6}$/i.test(d[k]))throw Error('Invalid '+k+' color');
  if(!Array.isArray(d.lore)||d.lore.length>64)throw Error('Use no more than 64 lore lines');
  for(const r of d.lore)if(typeof r.text!=='string'||r.text.length>180||/[\r\n]/.test(r.text)||!/^#[0-9a-f]{6}$/i.test(r.color))throw Error('Invalid lore line');
  for(const layer of ['background','frame']){if(!EFFECTS.includes(d[layer+'_effect']))throw Error('Unknown layer effect');if(d[layer+'_effect']==='Custom strip'&&!d[layer+'_strip'])throw Error('Import the '+layer+' strip first')}
- if(!['Pixel','Vanilla','Custom bitmap'].includes(d.font)||!['Compass','Runes','Grid','Solid'].includes(d.pattern)||!['Crystal','Double','Plain'].includes(d.border_type))throw Error('Unknown font or style');
+ if(!FONTS.includes(d.font)||!PATTERNS.includes(d.pattern)||!BORDERS.includes(d.border_type))throw Error('Unknown font or style');
+ for(const layer of ['background','frame']){
+  const secondary=d[layer+'_secondary']??'None';if(!EFFECTS.includes(secondary)||secondary==='Custom strip')throw Error('Unknown secondary effect');
+  for(const prefix of [layer,layer+'_secondary']){const v=d[prefix+'_intensity']??100,cycles=d[prefix+'_cycles']??1;if(!Number.isFinite(+v)||v<0||v>100||!Number.isInteger(+cycles)||cycles<1||cycles>8)throw Error('Invalid layer intensity or cycles')}
+ }
+ if(!EASINGS.includes(d.animation_easing))throw Error('Unknown keyframe easing');
  if(!Number.isInteger(+d.animation_frames)||d.animation_frames<2||d.animation_frames>64||!Number.isInteger(+d.frame_ticks)||d.frame_ticks<1||d.frame_ticks>20)throw Error('Invalid animation duration');
  if(!Array.isArray(d.animation_keys)||d.animation_keys.length>100||d.animation_keys.some(k=>!Array.isArray(k)||k.length!==2||!Number.isInteger(+k[0])||!Number.isInteger(+k[1])||k[0]<0||k[0]>99||k[1]<0||k[1]>100))throw Error('Invalid animation keys');
  if(!TITLE_EFFECTS.includes(d.title_effect)||d.text_amplitude<0||d.text_amplitude>4||!Number.isInteger(+d.text_cycles)||d.text_cycles<1||d.text_cycles>12)throw Error('Invalid title motion');
@@ -38,28 +53,51 @@ const imageCache=new Map();
 export function imageData(base64){if(!base64)return Promise.resolve(null);if(imageCache.has(base64))return imageCache.get(base64);const p=new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Invalid PNG image'));im.src='data:image/png;base64,'+base64});if(imageCache.size>16)imageCache.clear();imageCache.set(base64,p);return p}
 export async function loadDesignAssets(d){
  const result={};for(const k of ['custom_background','custom_frame','background_strip','frame_strip','custom_font_png'])if(d[k]){
-  const im=await imageData(d[k]);if(k==='custom_font_png'){if(im.width%Array.from(d.custom_font_chars).length!==0||im.height>512||im.width>8192)throw Error('Font strip width must divide by glyph count')}else if(im.width!==100|| (k.endsWith('_strip')?(im.height%100||im.height<200||im.height>6400):im.height!==100))throw Error(k+' must be a 100px sprite or 2–64 frame strip');result[k]=im;
+  const im=await imageData(d[k]);if(k==='custom_font_png'){if(im.width%Array.from(d.custom_font_chars).length!==0||im.height>512||im.width>8192)throw Error('Font strip width must divide by glyph count')}else if(im.width!==100|| (k.endsWith('_strip')?(im.height%100||im.height<200||im.height>6400):im.height!==100))throw Error(k+' must be a 100px sprite or 2-64 frame strip');result[k]=im;
  } return result
 }
+const baseCache=new WeakMap();
+function motifAt(pattern,x,y){
+ const dx=mod(x-9,20)-10,dy=mod(y-9,20)-10,dist=Math.abs(dx)+Math.abs(dy);
+ switch(pattern){
+ case 'Compass':return dist===6||dx===0&&Math.abs(dy)>=4&&Math.abs(dy)<=8||dy===0&&Math.abs(dx)>=4&&Math.abs(dx)<=8;
+ case 'Runes':return Math.abs(dx)===4&&Math.abs(dy)<7||Math.abs(dy)===6&&Math.abs(dx)<4||dx===dy&&Math.abs(dx)<4;
+ case 'Grid':return dx===-10||dy===-10;
+ case 'Diagonal':return mod(x+y,10)===0;
+ case 'Checker':return mod(Math.floor(x/5)+Math.floor(y/5),2)===0;
+ case 'Circuit':return (Math.abs(dx)===5&&Math.abs(dy)<7)||(Math.abs(dy)===6&&dx>=-5&&dx<=5)||(dx===0&&Math.abs(dy)>6)||dist===2;
+ case 'Hex':return Math.abs(dx)===7&&Math.abs(dy)<=3||Math.abs(dx)+2*Math.abs(dy)===13;
+ case 'Stars':return dist===1||(Math.abs(dx)===4&&Math.abs(dy)===4);
+ case 'Weave':return mod(x,10)<2&&mod(y,20)<10||mod(y,10)<2&&mod(x,20)>=10;
+ case 'Crosshatch':return mod(x+y,10)===0||mod(x-y,10)===0;
+ default:return false;
+ }
+}
 export function baseSprites(d,assets={}){
+ const cached=baseCache.get(d);if(cached?.assets===assets)return cached.sprites;
  const bg=canvas(100,100),frame=canvas(100,100),g=bg.getContext('2d'),f=frame.getContext('2d');
  const alpha=clamp(+d.opacity,0,255)/255;
- for(let y=8;y<92;y++)for(let x=8;x<92;x++){
-  const dx=mod(x-9,20)-10,dy=mod(y-9,20)-10,dist=Math.abs(dx)+Math.abs(dy);
-  const s=d.pattern==='Compass'?(dist===6||dx===0&&Math.abs(dy)>=4&&Math.abs(dy)<=8||dy===0&&Math.abs(dx)>=4&&Math.abs(dx)<=8):d.pattern==='Runes'?(Math.abs(dx)===4&&Math.abs(dy)<7||Math.abs(dy)===6&&Math.abs(dx)<4||dx===dy&&Math.abs(dx)<4):d.pattern==='Grid'?dx===-10||dy===-10:false;
-  pixel(g,x,y,css(rgb(s?d.motif:d.background),alpha))
- }
- f.strokeStyle=d.frame;f.strokeRect(9.5,9.5,81,81);
- if(d.border_type==='Double'){f.strokeStyle=d.corners;f.strokeRect(7.5,7.5,85,85)}
- if(d.border_type==='Crystal')for(const cy of [9,90])for(const cx of [9,90]){
+ g.fillStyle=css(rgb(d.background),alpha);g.fillRect(8,8,84,84);
+ if(d.pattern!=='Solid')for(let y=8;y<92;y++)for(let x=8;x<92;x++)if(motifAt(d.pattern,x,y)){g.clearRect(x,y,1,1);pixel(g,x,y,css(rgb(d.motif),alpha))}
+ const stroke=(inset,color)=>{f.strokeStyle=color;f.strokeRect(inset+.5,inset+.5,99-2*inset,99-2*inset)};
+ const type=d.border_type;
+ if(type==='Minimal'){for(let n=8;n<16;n++)for(const [x,y] of [[n,8],[8,n],[99-n,8],[91,n],[n,91],[8,99-n],[99-n,91],[91,99-n]])pixel(f,x,y,d.frame)}
+ else if(type==='Dotted'){for(let n=9;n<=90;n+=3)for(const[x,y] of [[n,9],[n,90],[9,n],[90,n]])pixel(f,x,y,d.frame)}
+ else{stroke(9,d.frame);if(['Double','Ornate','Gold inlay','Beveled','Circuit','Runic'].includes(type))stroke(7,d.corners);}
+ if(type==='Beveled'||type==='Gold inlay'){stroke(8,type==='Gold inlay'?d.title_color:css(mix(rgb(d.frame),[255,255,255],.3)));stroke(10,css(mix(rgb(d.frame),[0,0,0],.5)))}
+ if(['Crystal','Ornate','Runic','Notched','Circuit','Thorn'].includes(type))for(const cy of [9,90])for(const cx of [9,90]){
   const sx=cx===9?1:-1,sy=cy===9?1:-1;
-  for(let n=1;n<=5;n++){pixel(f,cx+sx*n,cy,d.title_color);pixel(f,cx,cy+sy*n,d.title_color)}
-  for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const dist=Math.abs(dx)+Math.abs(dy);if(dist<=3)pixel(f,cx+dx,cy+dy,dist===0?d.title_color:dist===1?d.frame:d.corners)}
+  const dot=(x,y,color=d.title_color)=>pixel(f,cx+sx*x,cy+sy*y,color);
+  if(type==='Crystal'){for(let n=1;n<=5;n++){dot(n,0);dot(0,n)}for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const dist=Math.abs(dx)+Math.abs(dy);if(dist<=3)pixel(f,cx+dx,cy+dy,dist===0?d.title_color:dist===1?d.frame:d.corners)}}
+  if(type==='Ornate'||type==='Runic'){for(let n=0;n<7;n++){dot(n,2,d.corners);dot(2,n,d.corners)}for(let n=0;n<4;n++){dot(n,n);dot(n,3-n)}if(type==='Ornate'){dot(6,1);dot(1,6);dot(4,4,d.frame)}}
+  if(type==='Notched'){for(let n=0;n<6;n++){dot(n,1);dot(1,n)}dot(4,4,d.corners);dot(5,4,d.corners);dot(4,5,d.corners)}
+  if(type==='Circuit'){for(let n=0;n<7;n++){dot(n,3,d.corners);dot(3,n,d.corners)}dot(6,3);dot(3,6);dot(3,3)}
+  if(type==='Thorn'){for(let n=0;n<7;n++){dot(n,Math.floor(n/2),d.corners);dot(Math.floor(n/2),n,d.corners)}dot(0,0);dot(5,2);dot(2,5)}
  }
  for(const [k,c] of [['custom_background',bg],['custom_frame',frame]])if(assets[k]){const x=c.getContext('2d');x.clearRect(0,0,100,100);x.drawImage(assets[k],0,0)}
- return {background:bg,frame}
+ const sprites={background:bg,frame};baseCache.set(d,{assets,sprites});return sprites;
 }
-function easing(t,name){return name==='Smooth'?t*t*(3-2*t):name==='Ease in'?t*t:name==='Ease out'?1-(1-t)**2:t}
+function easing(t,name){return name==='Smooth'?t*t*(3-2*t):name==='Ease in'?t*t:name==='Ease out'?1-(1-t)**2:name==='Ease in-out'?(t<.5?2*t*t:1-2*(1-t)**2):name==='Sine'?(1-Math.cos(t*Math.PI))/2:name==='Step'?0:t}
 function strength(d,phase){
  const keys=Array.from(new Map(d.animation_keys.map(k=>[+k[0],+k[1]]))).sort((a,b)=>a[0]-b[0]);
  if(!keys.length)return 1;if(keys.length===1)return keys[0][1]/100;
@@ -68,40 +106,105 @@ function strength(d,phase){
 }
 const dirs={'Scroll up':[0,-1],'Scroll down':[0,1],'Scroll left':[-1,0],'Scroll right':[1,0],'Scroll up-right':[1,-1],'Scroll up-left':[-1,-1],'Scroll down-right':[1,1],'Scroll down-left':[-1,1]};
 function hsv(h){const f=n=>{const k=mod(n+h*6,6);return Math.round(255*(1-.75*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]}
-export function animated(base,d,layer,index,assets={}){
- const effect=d[layer+'_effect'];if(effect==='None')return base;
+const TAU=Math.PI*2;
+const circular=(a,b)=>Math.abs(mod(a-b+.5,1)-.5);
+const wave=x=>(1-Math.cos(x*TAU))*.5;
+const band=(x,width)=>Math.max(0,1-x/width)**2;
+const hash=(x,y,z=0)=>{let h=Math.imul(x+1,374761393)^Math.imul(y+1,668265263)^Math.imul(z+1,1274126177);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295};
+export const layerActive=(d,layer)=>d[layer+'_effect']!=='None'||(d[layer+'_secondary']??'None')!=='None';
+function animatePass(base,d,layer,index,assets,effect,intensity,cycles,overlay=false){
+ if(effect==='None'||intensity<=0)return base;
  const out=canvas(100,100),g=out.getContext('2d');g.drawImage(base,0,0);
- const phase=mod(index,+d.animation_frames)/d.animation_frames,s=strength(d,phase);
- if(effect==='Custom strip'){const strip=assets[layer+'_strip'];if(!strip)return out;g.clearRect(0,0,100,100);g.drawImage(strip,0,Math.floor(phase*strip.height/100)*100,100,100,0,0,100,100);return out}
+ const master=mod(index,+d.animation_frames)/d.animation_frames,phase=mod(master*cycles,1),s=strength(d,master)*intensity;
+ if(effect==='Custom strip'){const strip=assets[layer+'_strip'];if(!strip)return out;if(s>=1)g.clearRect(0,0,100,100);g.globalAlpha=s;g.drawImage(strip,0,Math.floor(phase*strip.height/100)*100,100,100,0,0,100,100);g.globalAlpha=1;return out}
  const src=base.getContext('2d').getImageData(0,0,100,100),dst=g.getImageData(0,0,100,100),a=src.data,b=dst.data;
- const apply=(i,tar,t)=>{for(let k=0;k<3;k++)b[i+k]=Math.round(a[i+k]+(tar[k]-a[i+k])*clamp(t,0,1))};
- const target=rgb(d.title_color);
- if(dirs[effect]){
-  const margin=layer==='background'?8:0,w=100-2*margin,period=layer==='background'&&!d.custom_background?20:w,shift=Math.floor(phase*period),[dx,dy]=dirs[effect];
-  for(let y=margin;y<100-margin;y++)for(let x=margin;x<100-margin;x++){let from=((margin+mod(y-margin-dy*shift,period))*100+margin+mod(x-margin-dx*shift,period))*4,i=(y*100+x)*4;for(let k=0;k<4;k++)b[i+k]=Math.round(a[i+k]+(a[from+k]-a[i+k])*s)}
+ const tint=(i,tar,t)=>{t=clamp(t,0,1);for(let k=0;k<3;k++)b[i+k]=Math.round(b[i+k]+(tar[k]-b[i+k])*t)};
+ const target=rgb(d.title_color),cool=rgb(d.corners),dark=rgb(d.background),white=[255,255,255];
+ if(dirs[effect]&&layer==='background'){
+  const margin=8,w=84,period=d.custom_background||overlay?w:20,shift=Math.floor(phase*period),[dx,dy]=dirs[effect];
+  for(let y=margin;y<100-margin;y++)for(let x=margin;x<100-margin;x++){
+   let i=(y*100+x)*4;
+   if(!d.custom_background&&!overlay){const c=rgb(motifAt(d.pattern,x-dx*shift,y-dy*shift)?d.motif:d.background);tint(i,c,s)}
+   else {const from=((margin+mod(y-margin-dy*shift,w))*100+margin+mod(x-margin-dx*shift,w))*4;for(let k=0;k<4;k++)b[i+k]=Math.round(a[i+k]+(a[from+k]-a[i+k])*s)}
+  }
  }else if(effect==='Glitch'){
-  if([2,7,8].includes(Math.floor(phase*12)))for(let n=0;n<3;n++){let y0=10+(index*17+n*23)%75,shift=Math.round(s*(4+n*2));for(let y=y0;y<y0+3;y++)for(let x=0;x<100;x++){let i=(y*100+x)*4,from=(y*100+mod(x-shift,100))*4;for(let k=0;k<4;k++)b[i+k]=a[from+k]}}
- }else if(effect==='Embers'){
-  for(let n=0;n<17;n++){const t=mod(phase+(n*37%101)/101,1),x=12+n*23%76+Math.round(2*Math.sin((t+n)*Math.PI*2)),y=91-Math.round(t*83);apply((y*100+x)*4,target,s*Math.sin(t*Math.PI)*.82)}
+  const tick=Math.floor(phase*24);
+  if([3,4,13,19].includes(tick))for(let n=0;n<4;n++){let y0=10+Math.floor(hash(n,tick)*74),shift=Math.round((hash(n,2,tick)-.5)*16*s);for(let y=y0;y<y0+2+n%3;y++)for(let x=8;x<92;x++){let i=(y*100+x)*4;if(!a[i+3])continue;let from=(y*100+8+mod(x-8-shift,84))*4;if(a[from+3])for(let k=0;k<3;k++)b[i+k]=a[from+k];tint(i,n%2?cool:target,.25*s)}}
+ }else if(['Embers','Sparks','Rain','Stars'].includes(effect)&&layer==='frame'){
+  for(let y=0;y<100;y++)for(let x=0;x<100;x++){const i=(y*100+x)*4;if(!a[i+3])continue;
+   const edges=[y,99-x,99-y,x],side=edges.indexOf(Math.min(...edges)),p=[x,99+y,297-x,396-y][side]/396;
+   for(let n=0;n<12;n++){const seed=hash(n,3),t=mod(phase+seed,1),pos=effect==='Stars'?hash(n,8):mod(hash(n,8)+t*(effect==='Rain'?.8:effect==='Sparks'?.3:.55),1);
+    const strength=band(circular(p,pos),effect==='Rain'?.022:.014)*Math.sin(t*Math.PI)*s;tint(i,n%3===0?white:target,strength)
+   }
+  }
+ }else if(['Embers','Sparks','Rain','Stars'].includes(effect)){
+  for(let n=0;n<(effect==='Rain'?38:24);n++){
+   const t=mod(phase+hash(n,3),1),x0=9+Math.floor(hash(n,1)*82),y0=9+Math.floor(hash(n,2)*82);
+   let x=x0,y=y0,fade=Math.sin(t*Math.PI);
+   if(effect==='Embers'){x+=Math.round(3*Math.sin(t*TAU+n));y=90-Math.round(t*80)}
+   if(effect==='Sparks'){x=50+Math.round(Math.cos(n*2.4)*t*44);y=50+Math.round(Math.sin(n*2.4)*t*44)}
+   if(effect==='Rain'){x+=Math.round(t*4);y=9+Math.round(t*81)}
+   for(let j=0;j<(effect==='Rain'?4:2);j++){const yy=y-j,xx=x;if(xx<0||xx>=100||yy<0||yy>=100)continue;const i=(yy*100+xx)*4;if(!a[i+3])continue;tint(i,j===0?target:cool,s*fade*(1-j/5))}
+  }
  }else for(let y=0;y<100;y++)for(let x=0;x<100;x++){
   const i=(y*100+x)*4;if(!a[i+3])continue;
-  if(effect==='Pulse')apply(i,target,s*.25*(1-Math.cos(phase*Math.PI*2)));
-  else if(effect==='Color cycle')apply(i,hsv(phase),s*.45);
-  else {const edges=[y,99-x,99-y,x],side=edges.indexOf(Math.min(...edges)),p=[x,99+y,297-x,396-y][side]/396;apply(i,target,Math.max(0,1-Math.abs(mod(p-phase+.5,1)-.5)/.12)*s)}
+  const fx=x/99,fy=y/99,dist=Math.hypot(fx-.5,fy-.5),theta=mod(Math.atan2(fy-.5,fx-.5)/TAU,1);
+  if(dirs[effect]){const[dx,dy]=dirs[effect];tint(i,target,s*.8*band(circular((fx*dx+fy*dy)*.5,phase),.23))}
+  else if(effect==='Pulse')tint(i,target,s*.6*wave(phase));
+  else if(effect==='Heartbeat')tint(i,target,s*.9*Math.max(band(circular(phase,.16),.09),.65*band(circular(phase,.32),.1)));
+  else if(effect==='Color cycle')tint(i,hsv(phase),s*.65);
+  else if(effect==='Traveling light'){const edges=[y,99-x,99-y,x],side=edges.indexOf(Math.min(...edges)),p=[x,99+y,297-x,396-y][side]/396;tint(i,target,band(circular(p,phase),.17)*s);tint(i,white,band(circular(p,phase),.035)*s*.6)}
+  else if(effect==='Shimmer')tint(i,white,s*.7*band(circular((fx+fy)*.5,phase),.12));
+  else if(effect==='Scanline')tint(i,target,s*.8*band(circular(fy,phase),.07));
+  else if(effect==='Aurora'){tint(i,cool,s*.55*wave(phase+fx*.7+fy*.3));tint(i,target,s*.40*wave(phase-fy*.9+fx*.2))}
+  else if(effect==='Ripple')tint(i,target,s*.65*band(circular(dist*1.8,phase),.23));
+  else if(effect==='Fire'){const heat=wave(phase+fy*2+Math.sin(fx*TAU*3)*.17);tint(i,target,s*heat*(.2+.65*fy));tint(i,[255,190,70],s*.2*heat*fy)}
+  else if(effect==='Frost'){tint(i,cool,s*.65*wave(phase+(fx-fy)*.7));tint(i,white,s*.38*band(circular((fx+fy)*.5,phase),.12))}
+  else if(effect==='Orbit')tint(i,target,s*.9*band(circular(theta,phase),.18));
+  else if(effect==='Static')tint(i,hash(x,y,Math.floor(phase*24))>.8?target:dark,s*.24*hash(x,y,Math.floor(phase*24)));
+  else if(effect==='Chromatic'){tint(i,hsv(phase+fx*.35),s*.55*wave(phase+fy*.45))}
  }
  g.putImageData(dst,0,0);return out
 }
+export function animated(base,d,layer,index,assets={}){
+ let out=base;
+ for(const [effectKey,prefix] of [[layer+'_effect',layer],[layer+'_secondary',layer+'_secondary']]){
+  const effect=d[effectKey]??'None';out=animatePass(out,d,layer,index,assets,effect,clamp(+(d[prefix+'_intensity']??(prefix===layer?100:55))/100,0,1),clamp(+(d[prefix+'_cycles']??1),1,8),prefix!==layer)
+ }
+ return out;
+}
+const builtinFont=font=>font!=='Vanilla'&&font!=='Custom bitmap';
 export function fontAtlas(d,assets={}){
  if(d.font==='Vanilla')return null;
  if(d.font==='Custom bitmap'){
   const im=assets.custom_font_png;if(!im)return null;const c=canvas(im.width,im.height);c.getContext('2d').drawImage(im,0,0);return{canvas:c,chars:Array.from(d.custom_font_chars),height:+d.custom_font_height,ascent:+d.custom_font_ascent}
  }
  const chars=Array.from(new Set(Array.from(d.title.toUpperCase()).filter(c=>glyphs[c])));if(!chars.length)return null;
- const c=canvas(14*chars.length,18),g=c.getContext('2d'),top=rgb(d.title_color),bottom=rgb(d.title_bottom);
- chars.forEach((ch,i)=>{const points=[];glyphs[ch].forEach((r,y)=>Array.from(r).forEach((v,x)=>{if(v==='1')for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)points.push([i*14+2+x*2+dx,2+y*2+dy])}));for(const [x,y]of points)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)pixel(g,x+dx,y+dy,d.outline);for(const[x,y]of points)pixel(g,x,y,css(mix(top,bottom,(y-2)/13)))});
+ const kind=d.font,cell=kind==='Pixel'?14:24,cellH=kind==='Pixel'?18:20;
+ const c=canvas(cell*chars.length,cellH),g=c.getContext('2d'),top=rgb(d.title_color),bottom=rgb(d.title_bottom);
+ chars.forEach((ch,i)=>{
+  const points=new Set(),bitmap=glyphs[ch],add=(x,y)=>{if(x>=1&&x<cell-1&&y>=1&&y<cellH-1)points.add(x+','+y)};
+  bitmap.forEach((r,y)=>Array.from(r).forEach((v,x)=>{
+   if(v!=='1')return;
+   let sx=kind==='Condensed'?1:kind==='Arcade'?3:2,sy=2,bx=2+x*sx,by=2+y*sy;
+   if(kind==='Obsidian')bx+=Math.floor((6-y)/2);
+   if(kind==='Tech')bx+=y===0||y===6?1:0;
+   for(let dy=0;dy<sy;dy++)for(let dx=0;dx<sx;dx++){
+    if(kind==='Tech'&&dx===0&&dy===0&&((x+y)%4===0))continue;
+    if(kind==='Arcade'&&dy===1&&y%2===0&&dx===2)continue;
+    add(bx+dx,by+dy);
+    if(kind==='Heavy')add(bx+dx+1,by+dy);
+    if(kind==='Serif'&&(y===0||y===6)){add(bx+dx-1,by+dy);add(bx+dx+1,by+dy)}
+   }
+   if(kind==='Obsidian'&&(y===0||y===6))add(bx+1,by+(y===0?-1:2));
+  }));
+  const list=[...points].map(p=>p.split(',').map(Number));
+  for(const [x,y]of list)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)pixel(g,i*cell+x+dx,y+dy,d.outline);
+  for(const [x,y]of list)pixel(g,i*cell+x,y,css(mix(top,bottom,clamp((y-2)/13,0,1))));
+ });
  return{canvas:c,chars,height:14,ascent:11}
 }
-export function textName(d,atlas){const name={text:d.font==='Pixel'?d.title.toUpperCase():d.title,color:atlas?'#ffffff':d.title_color,italic:false};if(atlas){name.font=d.style;name.shadow_color=0}return name}
+export function textName(d,atlas){const name={text:builtinFont(d.font)?d.title.toUpperCase():d.title,color:atlas?'#ffffff':d.title_color,italic:false};if(atlas){name.font=d.style;name.shadow_color=0}return name}
 async function marker(style){const b=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(style)));return[160+b[0]%96,160+b[1]%96]}
 const motion=d=>d.title_effect!=='None'&&+d.text_amplitude>0;
 export async function command(d,assets={}){
@@ -110,7 +213,9 @@ export async function command(d,assets={}){
  const comps=['minecraft:tooltip_style='+JSON.stringify(d.style),'minecraft:custom_name='+JSON.stringify(name),'minecraft:lore='+JSON.stringify(d.lore.map(r=>({text:r.text,color:r.color,bold:!!r.bold,italic:!!r.italic})))];
  if(d.model)comps.push('minecraft:item_model='+JSON.stringify(d.model));return '/give @s '+d.item+'['+comps.join(',')+']'
 }
-export function offset(d,phase,i){const t=Math.PI*2*phase*d.text_cycles,p=i*.73,a=+d.text_amplitude;switch(d.title_effect){case'Wave':return[0,a*Math.sin(t-p)];case'Jiggle':return[a*.55*Math.sin(3*t+2*p),a*.7*Math.cos(4*t-3*p)];case'Float':return[0,a*Math.sin(t)];case'Sway':return[a*.45*Math.cos(t+p),a*.8*Math.sin(t+p)];default:return[0,0]}}
+export function offset(d,phase,i){const t=TAU*phase*d.text_cycles,p=i*.73,a=+d.text_amplitude;switch(d.title_effect){
+ case 'Wave':return[0,a*Math.sin(t-p)];case 'Jiggle':return[a*.55*Math.sin(3*t+2*p),a*.7*Math.cos(4*t-3*p)];case 'Float':return[0,a*Math.sin(t)];case 'Sway':return[a*.45*Math.cos(t+p),a*.8*Math.sin(t+p)];
+ case 'Orbit':return[a*Math.cos(t+p),a*Math.sin(t+p)];case 'Bounce':return[0,-a*Math.abs(Math.sin(t-p))];case 'Ripple':return[a*.25*Math.sin(2*t-p),a*Math.sin(t-p)*Math.cos(t+p)];case 'Tremor':return[a*.45*Math.sin(9*t+2*p),a*.35*Math.sin(7*t-3*p)];case 'Pendulum':return[a*Math.sin(t),a*.35*(1-Math.cos(t))];case 'Cascade':return[0,-a*Math.max(0,Math.sin(t-p))**3];default:return[0,0]}}
 export function textImage(text,color,italic=false,bold=false,ascii=null){
  const c=canvas(Math.max(1,text.length*12+6),11),g=c.getContext('2d');let pos=0;
  if(!ascii){g.font=(italic?'italic ':'')+(bold?'bold ':'')+'9px monospace';g.textBaseline='top';g.fillStyle='#1a1318';g.fillText(text,1,2);g.fillStyle=color;g.fillText(text,0,1);return crop(c,Math.max(1,Math.ceil(g.measureText(text).width)+2))}
@@ -123,7 +228,7 @@ export function textImage(text,color,italic=false,bold=false,ascii=null){
 function inkWidth(c){const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let right=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(p[(y*c.width+x)*4+3])right=Math.max(right,x+1);return right}
 function crop(c,w){const out=canvas(w,c.height);out.getContext('2d').drawImage(c,0,0);return out}
 function titleImage(d,atlas,index,ascii){
- const chars=Array.from(d.font==='Pixel'?d.title.toUpperCase():d.title),parts=[];
+ const chars=Array.from(builtinFont(d.font)?d.title.toUpperCase():d.title),parts=[];
  for(const ch of chars){if(ch===' '){parts.push(canvas(4,14));continue}const at=atlas?.chars.indexOf(ch)??-1;if(at<0){parts.push(textImage(ch,d.title_color,false,false,ascii));continue}const w=atlas.canvas.width/atlas.chars.length,h=atlas.canvas.height,glyph=canvas(w,h);glyph.getContext('2d').drawImage(atlas.canvas,at*w,0,w,h,0,0,w,h);const width=Math.max(1,inkWidth(glyph));const c=canvas(Math.max(1,Math.round(width*atlas.height/h)),atlas.height),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(glyph,0,0,width,h,0,0,c.width,c.height);parts.push(c)}
  const pad=motion(d)?5:0,out=canvas(Math.max(1,parts.reduce((a,b)=>a+b.width+1,0)+pad*2),Math.max(12,...parts.map(x=>x.height))+pad*2),g=out.getContext('2d');let x=pad;parts.forEach((p,i)=>{const[dx,dy]=offset(d,index/d.animation_frames,i);g.drawImage(p,x+Math.round(dx),pad+Math.round(dy));x+=p.width+1});return out
 }
@@ -139,18 +244,18 @@ async function shader(d,source,atlas){
  const include='#include <minecraft:projection.glsl>',position='gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);',color='vertexColor = Color;';
  if([include,position,color].some(s=>source.split(s).length!==2))throw Error('Unsupported text.vsh layout. Export with title motion set to None.');
  const[r,g]=await marker(d.style),name=textName(d,atlas),tint=rgb(name.color).map(n=>n+'.0/255.0').join(', '),duration=(d.animation_frames*d.frame_ticks/20).toFixed(8);
- const expr={Wave:'vec2(0.0, sin(t-p))',Jiggle:'vec2(0.55*sin(3.0*t+2.0*p), 0.7*cos(4.0*t-3.0*p))',Float:'vec2(0.0, sin(t))',Sway:'vec2(0.45*cos(t+p), 0.8*sin(t+p))'}[d.title_effect];
+ const expr={Wave:'vec2(0.0, sin(t-p))',Jiggle:'vec2(0.55*sin(3.0*t+2.0*p), 0.7*cos(4.0*t-3.0*p))',Float:'vec2(0.0, sin(t))',Sway:'vec2(0.45*cos(t+p), 0.8*sin(t+p))',Orbit:'vec2(cos(t+p), sin(t+p))',Bounce:'vec2(0.0, -abs(sin(t-p)))',Ripple:'vec2(0.25*sin(2.0*t-p), sin(t-p)*cos(t+p))',Tremor:'vec2(0.45*sin(9.0*t+2.0*p), 0.35*sin(7.0*t-3.0*p))',Pendulum:'vec2(sin(t), 0.35*(1.0-cos(t)))',Cascade:'vec2(0.0, -pow(max(0.0,sin(t-p)),3.0))'}[d.title_effect];
  return source.replace(include,include+'\n#if defined(IS_GUI)\n#include <minecraft:globals.glsl>\n#endif').replace(position,
  'vec3 tooltipPos = Position;\n    vec4 tooltipTint = Color;\n#if defined(IS_GUI)\n    ivec3 tag = ivec3(round(Color.rgb * 255.0));\n    int glyph = tag.b - 100;\n    if (tag.r == '+r+' && tag.g == '+g+' && glyph >= 0 && glyph < '+Array.from(name.text).length+') {\n        float t = 6.28318530718 * fract(GameTime * 1200.0 / '+duration+') * '+d.text_cycles+'.0;\n        float p = float(glyph) * 0.73;\n        tooltipPos.xy += '+(+d.text_amplitude).toFixed(8)+' * '+expr+';\n        tooltipTint.rgb = vec3('+tint+');\n    }\n#endif\n    gl_Position = ProjMat * ModelViewMat * vec4(tooltipPos, 1.0);').replace(color,'vertexColor = tooltipTint;')
 }
 export async function pack(d,assets={},shaderSource=''){
  validate(d);const [ns,path]=d.style.split(':'),base='assets/'+ns+'/textures/gui/sprites/tooltip/'+path,atlas=fontAtlas(d,assets);
  const zip=new ZipWriter(new BlobWriter('application/zip'));const add=(n,v)=>zip.add(n,typeof v==='string'?new TextReader(v):new BlobReader(v),{level:0});
- await add('pack.mcmeta',JSON.stringify({pack:{description:'GeekSMP Tooltip Studio · '+d.title,min_format:[97,1],max_format:[97,1]}}));
+ await add('pack.mcmeta',JSON.stringify({pack:{description:'GeekSMP Tooltip Studio � '+d.title,min_format:[97,1],max_format:[97,1]}}));
  const sprites=baseSprites(d,assets);
  for(const [layer,b,stretch] of [['background',9,false],['frame',16,true]]){
-  const active=d[layer+'_effect']!=='None',count=active?+d.animation_frames:1,sheet=canvas(100,count*100),g=sheet.getContext('2d');for(let i=0;i<count;i++)g.drawImage(animated(sprites[layer],d,layer,i,assets),0,i*100);
-  const meta=metadata(b,stretch);if(active)meta.animation={width:100,height:100,frametime:+d.frame_ticks,interpolate:false};
+  const active=layerActive(d,layer),count=active?+d.animation_frames:1,sheet=canvas(100,count*100),g=sheet.getContext('2d');for(let i=0;i<count;i++)g.drawImage(animated(sprites[layer],d,layer,i,assets),0,i*100);
+  const meta=metadata(b,stretch);if(active)meta.animation={width:100,height:100,frametime:+d.frame_ticks,interpolate:!!d.animation_interpolate};
   await add(base+'_'+layer+'.png',await png(sheet));await add(base+'_'+layer+'.png.mcmeta',JSON.stringify(meta))
  }
  if(atlas){await add('assets/'+ns+'/textures/font/'+path+'.png',await png(atlas.canvas));await add('assets/'+ns+'/font/'+path+'.json',JSON.stringify({providers:[{type:'bitmap',file:ns+':font/'+path+'.png',height:atlas.height,ascent:atlas.ascent,chars:[atlas.chars.join('')]},{type:'reference',id:'minecraft:default'}]}))}
