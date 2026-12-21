@@ -13,3 +13,6 @@ Designs, imported images, preview fonts and shaders are automatically stored in 
 
 ### Expanded effects
 Choose from 27 sprite effects, two stacked layers per sprite, independent intensity and cycle controls, 11 title motions, additional bitmap fonts and border/pattern options. Animated title effects still require a compatible text.vsh. Existing design fields and effect names remain supported.
+
+### Advanced tooltip controls
+Each sprite can set its own nine-slice border width and stretch/tile mode (preview and exported metadata). Glyph scroll procedurally animates a configurable pixel-glyph sequence, color, size, opacity, direction and cycle count. Named lore variants can be edited, previewed and exported as separate commands and lore data. Server-side code must implement actual state transitions; resource packs alone cannot switch lore based on item state.

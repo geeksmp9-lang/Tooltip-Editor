@@ -1,13 +1,13 @@
 import { ZipWriter, BlobWriter, BlobReader, TextReader, configure } from '@zip.js/zip.js';
 configure({useWebWorkers:false});
-export const EFFECTS=['None','Scroll up','Scroll down','Scroll left','Scroll right','Scroll up-right','Scroll up-left','Scroll down-right','Scroll down-left','Pulse','Embers','Glitch','Color cycle','Traveling light','Shimmer','Scanline','Heartbeat','Aurora','Ripple','Sparks','Rain','Stars','Fire','Frost','Orbit','Static','Chromatic','Custom strip'];
+export const EFFECTS=['None','Scroll up','Scroll down','Scroll left','Scroll right','Scroll up-right','Scroll up-left','Scroll down-right','Scroll down-left','Pulse','Embers','Glitch','Color cycle','Traveling light','Shimmer','Scanline','Heartbeat','Aurora','Ripple','Sparks','Rain','Stars','Fire','Frost','Orbit','Static','Chromatic','Glyph scroll','Custom strip'];
 export const FONTS=['Pixel','Arcade','Condensed','Heavy','Obsidian','Tech','Serif','Vanilla','Custom bitmap'];
 export const PATTERNS=['Compass','Runes','Grid','Solid','Diagonal','Checker','Circuit','Hex','Stars','Weave','Crosshatch'];
 export const BORDERS=['Crystal','Double','Plain','Beveled','Ornate','Runic','Notched','Circuit','Gold inlay','Thorn','Minimal','Dotted'];
 export const EASINGS=['Linear','Smooth','Ease in','Ease out','Ease in-out','Sine','Step'];
 export const TITLE_EFFECTS=['None','Wave','Jiggle','Float','Sway','Orbit','Bounce','Ripple','Tremor','Pendulum','Cascade'];
 const row=(text,color='#d4c8bc',italic=false)=>({text,color,italic,bold:false});
-export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_chars:'',custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
+export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',background_slice:9,background_stretch:false,frame_slice:16,frame_stretch:true,background_glyph_text:'0123456789',frame_glyph_text:'0123456789',background_glyph_color:'#ff3030',frame_glyph_color:'#ff3030',background_glyph_scale:1,frame_glyph_scale:1,background_glyph_opacity:35,frame_glyph_opacity:35,background_glyph_direction:'Up',frame_glyph_direction:'Up',lore_variants:[],active_lore_variant:'',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_chars:'',custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
 export const PRESETS={
  Terminus:DEFAULT,
  'Eradicator Mk II':{...DEFAULT,title:'ERADICATOR MK. II',style:'smpcore:eradicator_mk_ii_tooltip',item:'minecraft:netherite_sword',model:'smpcore:crucible',title_color:'#ff4949',title_bottom:'#9c101b',outline:'#8a151c',background:'#10080c',motif:'#2b1017',frame:'#a9272a',corners:'#530b17',pattern:'Runes',border_type:'Plain',background_effect:'None',frame_effect:'Traveling light',lore:[row('Forged from an Argent Core.','#a29a9a',true),row(''),row('Repair with Argent Cores.','#b8b0b0')]},
@@ -23,17 +23,27 @@ Object.assign(glyphs,Object.fromEntries(Object.entries({
 }).map(([k,v])=>[k,v.split('/')])));
 export function clone(d){return JSON.parse(JSON.stringify(d))}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), mod=(x,n)=>((x%n)+n)%n;
+export const scalingFor=(d,layer)=>({border:clamp(Math.floor(+(d[layer+'_slice']??(layer==='background'?9:16)))||1,1,49),stretch:d[layer+'_stretch']??layer==='frame'});
+export const loreFor=d=>(d.lore_variants??[]).find(v=>v.id===d.active_lore_variant)?.lore??d.lore;
+function validateLore(lines){if(!Array.isArray(lines)||lines.length>64)throw Error('Use no more than 64 lore lines');for(const r of lines)if(!r||typeof r.text!=='string'||r.text.length>180||/[\r\n]/.test(r.text)||!/^#[0-9a-f]{6}$/i.test(r.color))throw Error('Invalid lore line')}
 export function validate(d) {
  const id=/^[a-z0-9_.-]+:[a-z0-9_./-]+$/;
  for(const k of ['style','item','model']) if((k!=='model'||d[k])&&(!id.test(d[k])||d[k].split(':')[1].split('/').some(x=>!x||x==='.'||x==='..')))throw Error('Invalid '+k+' identifier');
  if(typeof d.title!=='string'||!d.title.trim()||d.title.length>80||/[\r\n]/.test(d.title))throw Error('Title must be 1-80 characters');
  for(const k of ['title_color','title_bottom','outline','background','motif','frame','corners'])if(!/^#[0-9a-f]{6}$/i.test(d[k]))throw Error('Invalid '+k+' color');
- if(!Array.isArray(d.lore)||d.lore.length>64)throw Error('Use no more than 64 lore lines');
- for(const r of d.lore)if(typeof r.text!=='string'||r.text.length>180||/[\r\n]/.test(r.text)||!/^#[0-9a-f]{6}$/i.test(r.color))throw Error('Invalid lore line');
+ validateLore(d.lore);
+ const variants=d.lore_variants??[];if(!Array.isArray(variants)||variants.length>24)throw Error('Use no more than 24 lore variants');
+ const ids=new Set();for(const v of variants){if(!v||typeof v.id!=='string'||!v.id||ids.has(v.id)||typeof v.name!=='string'||!v.name.trim()||v.name.length>50)throw Error('Invalid lore variant');ids.add(v.id);validateLore(v.lore)}
+ if(d.active_lore_variant&&!ids.has(d.active_lore_variant))throw Error('Unknown lore variant');
  for(const layer of ['background','frame']){if(!EFFECTS.includes(d[layer+'_effect']))throw Error('Unknown layer effect');if(d[layer+'_effect']==='Custom strip'&&!d[layer+'_strip'])throw Error('Import the '+layer+' strip first')}
  if(!FONTS.includes(d.font)||!PATTERNS.includes(d.pattern)||!BORDERS.includes(d.border_type))throw Error('Unknown font or style');
  for(const layer of ['background','frame']){
+  const border=d[layer+'_slice']??(layer==='background'?9:16);if(!Number.isInteger(+border)||border<1||border>49||typeof(d[layer+'_stretch']??true)!=='boolean')throw Error('Nine-slice border must be 1-49 pixels');
   const secondary=d[layer+'_secondary']??'None';if(!EFFECTS.includes(secondary)||secondary==='Custom strip')throw Error('Unknown secondary effect');
+  if(d[layer+'_effect']==='Glyph scroll'||secondary==='Glyph scroll'){
+   const text=d[layer+'_glyph_text']??'0123456789',color=d[layer+'_glyph_color']??'#ff3030',scale=d[layer+'_glyph_scale']??1,opacity=d[layer+'_glyph_opacity']??35,direction=d[layer+'_glyph_direction']??'Up';
+   if(typeof text!=='string'||text.length>64||!Array.from(text.toUpperCase()).some(c=>glyphs[c])||!/^#[0-9a-f]{6}$/i.test(color)||!Number.isInteger(+scale)||scale<1||scale>3||!Number.isFinite(+opacity)||opacity<0||opacity>100||!['Up','Down'].includes(direction))throw Error('Invalid '+layer+' glyph effect settings');
+  }
   for(const prefix of [layer,layer+'_secondary']){const v=d[prefix+'_intensity']??100,cycles=d[prefix+'_cycles']??1;if(!Number.isFinite(+v)||v<0||v>100||!Number.isInteger(+cycles)||cycles<1||cycles>8)throw Error('Invalid layer intensity or cycles')}
  }
  if(!EASINGS.includes(d.animation_easing))throw Error('Unknown keyframe easing');
@@ -117,6 +127,22 @@ function animatePass(base,d,layer,index,assets,effect,intensity,cycles,overlay=f
  const out=canvas(100,100),g=out.getContext('2d');g.drawImage(base,0,0);
  const master=mod(index,+d.animation_frames)/d.animation_frames,phase=mod(master*cycles,1),s=strength(d,master)*intensity;
  if(effect==='Custom strip'){const strip=assets[layer+'_strip'];if(!strip)return out;if(s>=1)g.clearRect(0,0,100,100);g.globalAlpha=s;g.drawImage(strip,0,Math.floor(phase*strip.height/100)*100,100,100,0,0,100,100);g.globalAlpha=1;return out}
+ if(effect==='Glyph scroll'){
+  const raw=String(d[layer+'_glyph_text']??'0123456789').toUpperCase(),chars=Array.from(raw).filter(c=>glyphs[c]||c===' ');if(!chars.length)return out;
+  const scale=clamp(Math.floor(+(d[layer+'_glyph_scale']??1)),1,3),cell=8*scale,period=cell*chars.length;
+  const shift=Math.floor(phase*period)*(d[layer+'_glyph_direction']==='Down'?-1:1),color=d[layer+'_glyph_color']??'#ff3030',alpha=s*clamp(+(d[layer+'_glyph_opacity']??35)/100,0,1);
+  const left=layer==='frame'?1:10,right=layer==='frame'?98:89,top=layer==='frame'?12:8,bottom=layer==='frame'?87:91,width=5*scale;
+  const cols=layer==='frame'?[{x:left,mirror:false},{x:right,mirror:true}]:Array.from({length:Math.floor(80/(width+5))},(_,i)=>({x:left+i*(width+5),mirror:false}));
+  g.fillStyle=css(rgb(color),alpha);
+  for(let n=0;n<cols.length;n++){const {x,mirror}=cols[n];for(let y=top;y<=bottom;y++){
+   const t=mod(y-top+shift+(layer==='frame'?0:n*cell),period),r=glyphs[chars[Math.floor(t/cell)]]?.[Math.floor((t%cell)/scale)];if(!r)continue;
+   for(let i=0;i<r.length;i++)if(r[i]==='1')for(let px=0;px<scale;px++){
+    const xx=mirror?x-i*scale-px:x+i*scale+px;if(xx<0||xx>=100)continue;
+    g.fillRect(xx,y,1,1);
+   }
+  }}
+  return out;
+ }
  const src=base.getContext('2d').getImageData(0,0,100,100),dst=g.getImageData(0,0,100,100),a=src.data,b=dst.data;
  const tint=(i,tar,t)=>{t=clamp(t,0,1);for(let k=0;k<3;k++)b[i+k]=Math.round(b[i+k]+(tar[k]-b[i+k])*t)};
  const target=rgb(d.title_color),cool=rgb(d.corners),dark=rgb(d.background),white=[255,255,255];
@@ -210,7 +236,7 @@ const motion=d=>d.title_effect!=='None'&&+d.text_amplitude>0;
 export async function command(d,assets={}){
  validate(d);const atlas=fontAtlas(d,assets),name=textName(d,atlas);
  if(motion(d)){const[r,g]=await marker(d.style),hex=n=>n.toString(16).padStart(2,'0');name.extra=Array.from(name.text).map((ch,i)=>({text:ch,color:'#'+hex(r)+hex(g)+hex(100+i)}));name.text='';name.shadow_color=0}
- const comps=['minecraft:tooltip_style='+JSON.stringify(d.style),'minecraft:custom_name='+JSON.stringify(name),'minecraft:lore='+JSON.stringify(d.lore.map(r=>({text:r.text,color:r.color,bold:!!r.bold,italic:!!r.italic})))];
+ const comps=['minecraft:tooltip_style='+JSON.stringify(d.style),'minecraft:custom_name='+JSON.stringify(name),'minecraft:lore='+JSON.stringify(loreFor(d).map(r=>({text:r.text,color:r.color,bold:!!r.bold,italic:!!r.italic})))];
  if(d.model)comps.push('minecraft:item_model='+JSON.stringify(d.model));return '/give @s '+d.item+'['+comps.join(',')+']'
 }
 export function offset(d,phase,i){const t=TAU*phase*d.text_cycles,p=i*.73,a=+d.text_amplitude;switch(d.title_effect){
@@ -234,8 +260,8 @@ function titleImage(d,atlas,index,ascii){
 }
 export function nineSlice(src,w,h,b,stretch){const c=canvas(w,h),g=c.getContext('2d');g.imageSmoothingEnabled=false;const s=[0,b,100-b,100],dx=[0,b,w-b,w],dy=[0,b,h-b,h];for(let y=0;y<3;y++)for(let x=0;x<3;x++){let sx=s[x],sy=s[y],sw=s[x+1]-sx,sh=s[y+1]-sy,tw=dx[x+1]-dx[x],th=dy[y+1]-dy[y];if(tw<=0||th<=0)continue;if(stretch)g.drawImage(src,sx,sy,sw,sh,dx[x],dy[y],tw,th);else for(let yy=0;yy<th;yy+=sh)for(let xx=0;xx<tw;xx+=sw){const a=Math.min(sw,tw-xx),b=Math.min(sh,th-yy);g.drawImage(src,sx,sy,a,b,dx[x]+xx,dy[y]+yy,a,b)}}return c}
 export function preview(d,index,assets={},ascii=null){
- const atlas=fontAtlas(d,assets),rows=[titleImage(d,atlas,index,ascii),...d.lore.map(r=>textImage(r.text,r.color,r.italic,r.bold,ascii))],w=Math.max(42,...rows.map(r=>r.width+24)),h=Math.max(36,rows.reduce((a,r)=>a+r.height+1,26));
- const bases=baseSprites(d,assets),bg=animated(bases.background,d,'background',index,assets),frame=animated(bases.frame,d,'frame',index,assets),c=nineSlice(bg,w,h,9,false),g=c.getContext('2d');g.drawImage(nineSlice(frame,w,h,16,true),0,0);let y=12;rows.forEach((r,i)=>{g.drawImage(r,12,y);y+=r.height+(i===0?2:1)});return c
+ const atlas=fontAtlas(d,assets),rows=[titleImage(d,atlas,index,ascii),...loreFor(d).map(r=>textImage(r.text,r.color,r.italic,r.bold,ascii))],bgScale=scalingFor(d,'background'),frameScale=scalingFor(d,'frame'),minSize=2*Math.max(bgScale.border,frameScale.border)+1,w=Math.max(42,minSize,...rows.map(r=>r.width+24)),h=Math.max(36,minSize,rows.reduce((a,r)=>a+r.height+1,26));
+ const bases=baseSprites(d,assets),bg=animated(bases.background,d,'background',index,assets),frame=animated(bases.frame,d,'frame',index,assets),c=nineSlice(bg,w,h,bgScale.border,bgScale.stretch),g=c.getContext('2d');g.drawImage(nineSlice(frame,w,h,frameScale.border,frameScale.stretch),0,0);let y=12;rows.forEach((r,i)=>{g.drawImage(r,12,y);y+=r.height+(i===0?2:1)});return c
 }
 const png=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed')),'image/png'));
 const metadata=(b,stretch)=>({gui:{scaling:{type:'nine_slice',width:100,height:100,border:b,stretch_inner:stretch}}});
@@ -253,7 +279,7 @@ export async function pack(d,assets={},shaderSource=''){
  const zip=new ZipWriter(new BlobWriter('application/zip'));const add=(n,v)=>zip.add(n,typeof v==='string'?new TextReader(v):new BlobReader(v),{level:0});
  await add('pack.mcmeta',JSON.stringify({pack:{description:'GeekSMP Tooltip Studio � '+d.title,min_format:[97,1],max_format:[97,1]}}));
  const sprites=baseSprites(d,assets);
- for(const [layer,b,stretch] of [['background',9,false],['frame',16,true]]){
+ for(const layer of ['background','frame']){const {border:b,stretch}=scalingFor(d,layer);
   const active=layerActive(d,layer),count=active?+d.animation_frames:1,sheet=canvas(100,count*100),g=sheet.getContext('2d');for(let i=0;i<count;i++)g.drawImage(animated(sprites[layer],d,layer,i,assets),0,i*100);
   const meta=metadata(b,stretch);if(active)meta.animation={width:100,height:100,frametime:+d.frame_ticks,interpolate:!!d.animation_interpolate};
   await add(base+'_'+layer+'.png',await png(sheet));await add(base+'_'+layer+'.png.mcmeta',JSON.stringify(meta))
