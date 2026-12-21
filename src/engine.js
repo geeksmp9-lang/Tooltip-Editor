@@ -1,15 +1,15 @@
 import { ZipWriter, BlobWriter, BlobReader, TextReader, configure } from '@zip.js/zip.js';
 configure({useWebWorkers:false});
-export const EFFECTS=['None','Scroll up','Scroll down','Scroll left','Scroll right','Scroll up-right','Scroll up-left','Scroll down-right','Scroll down-left','Pulse','Embers','Glitch','Color cycle','Traveling light','Shimmer','Scanline','Heartbeat','Aurora','Ripple','Sparks','Rain','Stars','Fire','Frost','Orbit','Static','Chromatic','Glyph scroll','Custom strip'];
+export const EFFECTS=['None','Scroll up','Scroll down','Scroll left','Scroll right','Scroll up-right','Scroll up-left','Scroll down-right','Scroll down-left','Pulse','Embers','Glitch','Color cycle','Traveling light','Shimmer','Scanline','Heartbeat','Aurora','Ripple','Sparks','Rain','Stars','Fire','Frost','Orbit','Static','Chromatic','Glyph scroll','Dust drift','Emergency sweep','Contact fault','Custom strip'];
 // Keep the full legacy catalog for importing and rendering saved designs.
 // The editor offers a smaller catalog tailored to the geometry of each sprite.
-export const BACKGROUND_EFFECTS=EFFECTS.filter(effect=>!['Traveling light','Orbit','Aurora'].includes(effect));
-export const BORDER_EFFECTS=EFFECTS.filter(effect=>!effect.startsWith('Scroll ')&&!['Rain','Ripple','Scanline','Glitch','Glyph scroll','Static'].includes(effect));
+export const BACKGROUND_EFFECTS=EFFECTS.filter(effect=>!['Traveling light','Orbit','Aurora','Emergency sweep','Contact fault'].includes(effect));
+export const BORDER_EFFECTS=EFFECTS.filter(effect=>!effect.startsWith('Scroll ')&&!['Rain','Ripple','Scanline','Glitch','Glyph scroll','Static','Dust drift'].includes(effect));
 export function effectsForLayer(layer,overlay=false,primary='None'){
  const catalog=layer==='frame'?BORDER_EFFECTS:BACKGROUND_EFFECTS;
  return overlay?catalog.filter(effect=>effect!=='Custom strip'&&(effect==='None'||effect!==primary)):catalog;
 }
-export const FONTS=['Pixel','Arcade','Condensed','Heavy','Obsidian','Tech','Serif','Vanilla','Custom bitmap','Custom TTF'];
+export const FONTS=['Pixel','Arcade','Condensed','Heavy','Obsidian','Tech','Serif','Vanilla','Custom bitmap','Custom TTF','Maintenance Stencil','Panel Display'];
 export const PATTERNS=['Compass','Runes','Grid','Solid','Diagonal','Checker','Circuit','Hex','Stars','Weave','Crosshatch'];
 export const BORDERS=['Crystal','Double','Plain','Beveled','Ornate','Runic','Notched','Circuit','Gold inlay','Thorn','Minimal','Dotted'];
 const patternFamilies = ['Grid','Diagonal','Checker','Circuit','Hex','Stars','Fire','Waves','Crosshatch','Bricks'];
@@ -22,16 +22,18 @@ const frameCorners = ['Square','Brackets','Diamond','Cross','Bolt','Arrow','Step
 const framePresets = new Map(frameEdges.flatMap(edge => frameCorners.map(corner =>
  [edge+' / '+corner, {edge,corner}])));
 
-PATTERNS.push(...patternPresets.keys());
-BORDERS.push(...framePresets.keys());
+PATTERNS.push(...patternPresets.keys(),'Poured Concrete','Service Grating','Utility Panels');
+BORDERS.push(...framePresets.keys(),'Anchor Plates','Reinforced Hatch','Warning Rail');
 
 export const EASINGS=['Linear','Smooth','Ease in','Ease out','Ease in-out','Sine','Step'];
-export const TITLE_EFFECTS=['None','Wave','Jiggle','Float','Sway','Orbit','Bounce','Ripple','Tremor','Pendulum','Cascade'];
+export const TITLE_EFFECTS=['None','Wave','Jiggle','Float','Sway','Orbit','Bounce','Ripple','Tremor','Pendulum','Cascade','Grip Slip','Power Sag'];
 const row=(text,color='#d4c8bc',italic=false)=>({text,color,italic,bold:false});
 export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',background_slice:9,background_stretch:false,frame_slice:16,frame_stretch:true,background_glyph_text:'0123456789',frame_glyph_text:'0123456789',background_glyph_color:'#ff3030',frame_glyph_color:'#ff3030',background_glyph_scale:1,frame_glyph_scale:1,background_glyph_opacity:35,frame_glyph_opacity:35,background_glyph_direction:'Up',frame_glyph_direction:'Up',lore_variants:[],active_lore_variant:'',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_ttf:'',custom_font_chars:'',title_size:0,lore_size:8,custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
 export const PRESETS={
  Terminus:DEFAULT,
  'Eradicator Mk II':{...DEFAULT,title:'ERADICATOR MK. II',style:'smpcore:eradicator_mk_ii_tooltip',item:'minecraft:netherite_sword',model:'smpcore:crucible',title_color:'#ff4949',title_bottom:'#9c101b',outline:'#8a151c',background:'#10080c',motif:'#2b1017',frame:'#a9272a',corners:'#530b17',pattern:'Runes',border_type:'Plain',background_effect:'None',frame_effect:'Traveling light',lore:[row('Forged from an Argent Core.','#a29a9a',true),row(''),row('Repair with Argent Cores.','#b8b0b0')]},
+ 'Service Shaft':{...DEFAULT,title:'SERVICE SHAFT',style:'smpcore:service_shaft',font:'Maintenance Stencil',title_color:'#e9dfbf',title_bottom:'#b19a6e',outline:'#302a21',background:'#242321',motif:'#42403a',frame:'#766b53',corners:'#bc995d',pattern:'Poured Concrete',border_type:'Anchor Plates',background_effect:'Dust drift',frame_effect:'None',lore:[row('The next grip is farther than it looks.','#c9c1af',true)]},
+ 'Emergency Access':{...DEFAULT,title:'EMERGENCY ACCESS',style:'smpcore:emergency_access',font:'Panel Display',title_color:'#ffcf92',title_bottom:'#c28149',outline:'#3d2b23',background:'#181e1b',motif:'#323e34',frame:'#7e6848',corners:'#c88b43',pattern:'Utility Panels',border_type:'Warning Rail',background_effect:'None',frame_effect:'Emergency sweep',lore:[row('Keep clear of the closing hatch.','#d6c9a5')]},
  Juniper:{...DEFAULT,title:'Juniper',style:'smpcore:juniper',item:'minecraft:bread',model:'',title_color:'#fff1b8',title_bottom:'#c88b43',outline:'#436347',background:'#0e1e17',motif:'#26402d',frame:'#9c773d',corners:'#516940',pattern:'Runes',border_type:'Double',background_effect:'Scroll up-right',frame_effect:'None',lore:[row("It's bread. Really good bread.",'#c9d1b0',true)]}
 };
 const rows='A:01110/10001/10001/11111/10001/10001/10001 B:11110/10001/10001/11110/10001/10001/11110 C:01111/10000/10000/10000/10000/10000/01111 D:11110/10001/10001/10001/10001/10001/11110 E:11111/10000/10000/11110/10000/10000/11111 F:11111/10000/10000/11110/10000/10000/10000 G:01111/10000/10000/10111/10001/10001/01111 H:10001/10001/10001/11111/10001/10001/10001 I:111/010/010/010/010/010/111 J:00111/00010/00010/00010/00010/10010/01100 K:10001/10010/10100/11000/10100/10010/10001 L:10000/10000/10000/10000/10000/10000/11111 M:10001/11011/10101/10101/10001/10001/10001 N:10001/11001/10101/10011/10001/10001/10001 O:01110/10001/10001/10001/10001/10001/01110 P:11110/10001/10001/11110/10000/10000/10000 Q:01110/10001/10001/10001/10101/10010/01101 R:11110/10001/10001/11110/10100/10010/10001 S:01111/10000/10000/01110/00001/00001/11110 T:11111/00100/00100/00100/00100/00100/00100 U:10001/10001/10001/10001/10001/10001/01110 V:10001/10001/10001/10001/10001/01010/00100 W:10001/10001/10001/10101/10101/11011/10001 X:10001/10001/01010/00100/01010/10001/10001 Y:10001/10001/01010/00100/00100/00100/00100 Z:11111/00001/00010/00100/01000/10000/11111 0:01110/10001/10011/10101/11001/10001/01110 1:010/110/010/010/010/010/111 2:01110/10001/00001/00010/00100/01000/11111 3:11110/00001/00001/01110/00001/00001/11110 4:00010/00110/01010/10010/11111/00010/00010 5:11111/10000/10000/11110/00001/00001/11110 6:01110/10000/10000/11110/10001/10001/01110 7:11111/00001/00010/00100/01000/01000/01000 8:01110/10001/10001/01110/10001/10001/01110 9:01110/10001/10001/01111/00001/00001/01110 .:0/0/0/0/0/0/1';
@@ -112,6 +114,9 @@ function motifAt(pattern,x,y,preset){
 
  const dx=mod(x-9,20)-10,dy=mod(y-9,20)-10,dist=Math.abs(dx)+Math.abs(dy);
  switch(pattern){
+ case 'Poured Concrete':return x%25===0||y%20===0||hash(x,y,19)>.94||(x%25===3&&y%20===3);
+ case 'Service Grating':return x%6===0||y%12===0||x%6===1&&y%12>2;
+ case 'Utility Panels':return x%20===0||y%16===0||((x%20===3||x%20===17)&&(y%16===3||y%16===13));
  case 'Compass':return dist===6||dx===0&&Math.abs(dy)>=4&&Math.abs(dy)<=8||dy===0&&Math.abs(dx)>=4&&Math.abs(dx)<=8;
  case 'Runes':return Math.abs(dx)===4&&Math.abs(dy)<7||Math.abs(dy)===6&&Math.abs(dx)<4||dx===dy&&Math.abs(dx)<4;
  case 'Grid':return dx===-10||dy===-10;
@@ -165,7 +170,26 @@ export function baseSprites(d,assets={}){
  const stroke=(inset,color)=>{f.strokeStyle=color;f.strokeRect(inset+.5,inset+.5,99-2*inset,99-2*inset)};
  const type=d.border_type;
  const framePreset=framePresets.get(type);
- if(framePreset)drawFramePreset(f,d,framePreset);
+ if(type==='Anchor Plates'){
+  stroke(9,d.frame);
+  for(const x of [6,87])for(const y of [6,87]){
+   f.fillStyle=d.corners;f.fillRect(x,y,7,7);
+   pixel(f,x+1,y+1,d.outline);pixel(f,x+5,y+5,d.outline);
+   f.clearRect(x+3,y+3,1,1);
+  }
+ }else if(type==='Reinforced Hatch'){
+  stroke(8,d.frame);stroke(11,d.corners);
+  for(const x of [16,76])for(const y of [6,89]){
+   f.fillStyle=d.frame;f.fillRect(x,y,8,5);
+   f.clearRect(x+2,y+2,4,1);
+  }
+ }else if(type==='Warning Rail'){
+  stroke(8,d.frame);stroke(12,d.frame);
+  for(let n=8;n<=91;n++)for(let t=0;t<3;t++){
+   const color=(n+t)%8<4?d.corners:d.outline;
+   for(const [x,y] of [[n,9+t],[n,90-t],[9+t,n],[90-t,n]])pixel(f,x,y,color);
+  }
+ }else if(framePreset)drawFramePreset(f,d,framePreset);
  else if(type==='Minimal'){for(let n=8;n<16;n++)for(const [x,y] of [[n,8],[8,n],[99-n,8],[91,n],[n,91],[8,99-n],[99-n,91],[91,99-n]])pixel(f,x,y,d.frame)}
  else if(type==='Dotted'){for(let n=9;n<=90;n+=3)for(const[x,y] of [[n,9],[n,90],[9,n],[90,n]])pixel(f,x,y,d.frame)}
  else{stroke(9,d.frame);if(['Double','Ornate','Gold inlay','Beveled','Circuit','Runic'].includes(type))stroke(7,d.corners);}
@@ -251,6 +275,18 @@ function animatePass(base,d,layer,index,assets,effect,intensity,cycles,overlay=f
   const i=(y*100+x)*4;if(!a[i+3])continue;
   const fx=x/99,fy=y/99;
   if(dirs[effect]){const[dx,dy]=dirs[effect];tint(i,target,s*.8*band(circular((fx*dx+fy*dy)*.5,phase),.23))}
+  else if(effect==='Dust drift'){
+   const drift=mod(y+Math.floor(phase*100),100),side=mod(x+Math.floor(phase*4),100);
+   if(hash(side,drift,7)>.975)tint(i,[207,193,161],s*.32*wave(phase+hash(side,drift)));
+  }
+  else if(effect==='Emergency sweep'||effect==='Contact fault'){
+   const edges=[y,99-x,99-y,x],side=edges.indexOf(Math.min(...edges));
+   const perimeter=[x,99+y,297-x,396-y][side]/396;
+   if(effect==='Emergency sweep')tint(i,[255,179,70],s*.85*band(circular(perimeter,phase),.11));
+   else if((side===0||side===2)&&(x<18||x>81)&&mod(phase+side*.09,1)<.2){
+    const flash=wave(phase*18+side);tint(i,[255,98,55],s*.82*flash);
+   }
+  }
   else if(effect==='Pulse')tint(i,target,s*.6*pulse);
   else if(effect==='Heartbeat')tint(i,target,s*.9*heartbeat);
   else if(effect==='Color cycle')tint(i,hue,s*.65);
@@ -361,6 +397,8 @@ function originalFontAtlas(d,assets={}){
    if(kind==='Obsidian')bx+=Math.floor((6-y)/2);
    if(kind==='Tech')bx+=y===0||y===6?1:0;
    for(let dy=0;dy<sy;dy++)for(let dx=0;dx<sx;dx++){
+    if(kind==='Maintenance Stencil'&&y===3&&dx===0&&dy===0)continue;
+    if(kind==='Panel Display'&&dy===1&&y%2===0&&dx===1)continue;
     if(kind==='Tech'&&dx===0&&dy===0&&((x+y)%4===0))continue;
     if(kind==='Arcade'&&dy===1&&y%2===0&&dx===2)continue;
     add(bx+dx,by+dy);
@@ -416,7 +454,7 @@ export async function command(d,assets={}){
 }
 export function offset(d,phase,i){const t=TAU*phase*d.text_cycles,p=i*.73,a=+d.text_amplitude;switch(d.title_effect){
  case 'Wave':return[0,a*Math.sin(t-p)];case 'Jiggle':return[a*.55*Math.sin(3*t+2*p),a*.7*Math.cos(4*t-3*p)];case 'Float':return[0,a*Math.sin(t)];case 'Sway':return[a*.45*Math.cos(t+p),a*.8*Math.sin(t+p)];
- case 'Orbit':return[a*Math.cos(t+p),a*Math.sin(t+p)];case 'Bounce':return[0,-a*Math.abs(Math.sin(t-p))];case 'Ripple':return[a*.25*Math.sin(2*t-p),a*Math.sin(t-p)*Math.cos(t+p)];case 'Tremor':return[a*.45*Math.sin(9*t+2*p),a*.35*Math.sin(7*t-3*p)];case 'Pendulum':return[a*Math.sin(t),a*.35*(1-Math.cos(t))];case 'Cascade':return[0,-a*Math.max(0,Math.sin(t-p))**3];default:return[0,0]}}
+ case 'Orbit':return[a*Math.cos(t+p),a*Math.sin(t+p)];case 'Bounce':return[0,-a*Math.abs(Math.sin(t-p))];case 'Ripple':return[a*.25*Math.sin(2*t-p),a*Math.sin(t-p)*Math.cos(t+p)];case 'Tremor':return[a*.45*Math.sin(9*t+2*p),a*.35*Math.sin(7*t-3*p)];case 'Pendulum':return[a*Math.sin(t),a*.35*(1-Math.cos(t))];case 'Grip Slip':return[0,a*Math.max(0,Math.sin(t-p))**8];case 'Power Sag':return[a*.35*Math.sin(t),a*.75*Math.max(0,Math.cos(2*t-p))**6];case 'Cascade':return[0,-a*Math.max(0,Math.sin(t-p))**3];default:return[0,0]}}
 export function textImage(text,color,italic=false,bold=false,ascii=null){
  const c=canvas(Math.max(1,text.length*12+6),11),g=c.getContext('2d');let pos=0;
  if(!ascii){g.font=(italic?'italic ':'')+(bold?'bold ':'')+'9px monospace';g.textBaseline='top';g.fillStyle='#1a1318';g.fillText(text,1,2);g.fillStyle=color;g.fillText(text,0,1);return crop(c,Math.max(1,Math.ceil(g.measureText(text).width)+2))}
@@ -493,7 +531,7 @@ async function shader(d,source,atlas){
  const include='#include <minecraft:projection.glsl>',position='gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);',color='vertexColor = Color;';
  if([include,position,color].some(s=>source.split(s).length!==2))throw Error('Unsupported text.vsh layout. Export with title motion set to None.');
  const[r,g]=await marker(d.style),name=textName(d,atlas),tint=rgb(name.color).map(n=>n+'.0/255.0').join(', '),duration=(d.animation_frames*d.frame_ticks/20).toFixed(8);
- const expr={Wave:'vec2(0.0, sin(t-p))',Jiggle:'vec2(0.55*sin(3.0*t+2.0*p), 0.7*cos(4.0*t-3.0*p))',Float:'vec2(0.0, sin(t))',Sway:'vec2(0.45*cos(t+p), 0.8*sin(t+p))',Orbit:'vec2(cos(t+p), sin(t+p))',Bounce:'vec2(0.0, -abs(sin(t-p)))',Ripple:'vec2(0.25*sin(2.0*t-p), sin(t-p)*cos(t+p))',Tremor:'vec2(0.45*sin(9.0*t+2.0*p), 0.35*sin(7.0*t-3.0*p))',Pendulum:'vec2(sin(t), 0.35*(1.0-cos(t)))',Cascade:'vec2(0.0, -pow(max(0.0,sin(t-p)),3.0))'}[d.title_effect];
+ const expr={Wave:'vec2(0.0, sin(t-p))',Jiggle:'vec2(0.55*sin(3.0*t+2.0*p), 0.7*cos(4.0*t-3.0*p))',Float:'vec2(0.0, sin(t))',Sway:'vec2(0.45*cos(t+p), 0.8*sin(t+p))',Orbit:'vec2(cos(t+p), sin(t+p))',Bounce:'vec2(0.0, -abs(sin(t-p)))',Ripple:'vec2(0.25*sin(2.0*t-p), sin(t-p)*cos(t+p))',Tremor:'vec2(0.45*sin(9.0*t+2.0*p), 0.35*sin(7.0*t-3.0*p))',Pendulum:'vec2(sin(t), 0.35*(1.0-cos(t)))','Grip Slip':'vec2(0.0, pow(max(0.0,sin(t-p)),8.0))','Power Sag':'vec2(0.35*sin(t), 0.75*pow(max(0.0,cos(2.0*t-p)),6.0))',Cascade:'vec2(0.0, -pow(max(0.0,sin(t-p)),3.0))'}[d.title_effect];
  return source.replace(include,include+'\n#if defined(IS_GUI)\n#include <minecraft:globals.glsl>\n#endif').replace(position,
  'vec3 tooltipPos = Position;\n    vec4 tooltipTint = Color;\n#if defined(IS_GUI)\n    ivec3 tag = ivec3(round(Color.rgb * 255.0));\n    int glyph = tag.b - 100;\n    if (tag.r == '+r+' && tag.g == '+g+' && glyph >= 0 && glyph < '+Array.from(name.text).length+') {\n        float t = 6.28318530718 * fract(GameTime * 1200.0 / '+duration+') * '+d.text_cycles+'.0;\n        float p = float(glyph) * 0.73;\n        tooltipPos.xy += '+(+d.text_amplitude).toFixed(8)+' * '+expr+';\n        tooltipTint.rgb = vec3('+tint+');\n    }\n#endif\n    gl_Position = ProjMat * ModelViewMat * vec4(tooltipPos, 1.0);').replace(color,'vertexColor = tooltipTint;')
 }
