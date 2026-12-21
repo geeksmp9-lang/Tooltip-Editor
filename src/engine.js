@@ -28,7 +28,7 @@ BORDERS.push(...framePresets.keys(),'Anchor Plates','Reinforced Hatch','Warning 
 export const EASINGS=['Linear','Smooth','Ease in','Ease out','Ease in-out','Sine','Step'];
 export const TITLE_EFFECTS=['None','Wave','Jiggle','Float','Sway','Orbit','Bounce','Ripple','Tremor','Pendulum','Cascade','Grip Slip','Power Sag'];
 const row=(text,color='#d4c8bc',italic=false)=>({text,color,italic,bold:false});
-export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',background_slice:9,background_stretch:false,frame_slice:16,frame_stretch:true,background_glyph_text:'0123456789',frame_glyph_text:'0123456789',background_glyph_color:'#ff3030',frame_glyph_color:'#ff3030',background_glyph_scale:1,frame_glyph_scale:1,background_glyph_opacity:35,frame_glyph_opacity:35,background_glyph_direction:'Up',frame_glyph_direction:'Up',lore_variants:[],active_lore_variant:'',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_ttf:'',custom_font_chars:'',title_size:0,lore_size:8,custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
+export const DEFAULT={title:'TERMINUS',style:'smpcore:terminus_design',item:'minecraft:paper',model:'smpcore:terminus',font:'Pixel',title_color:'#ffe7aa',title_bottom:'#a9793a',outline:'#5d3d80',background:'#130d1c',background_gradient:false,background_end:'#38243d',background_angle:90,motif:'#30253c',frame:'#b8914d',corners:'#8465a5',opacity:248,pattern:'Compass',border_type:'Crystal',background_slice:9,background_stretch:false,frame_slice:16,frame_stretch:true,background_glyph_text:'0123456789',frame_glyph_text:'0123456789',background_glyph_color:'#ff3030',frame_glyph_color:'#ff3030',background_glyph_scale:1,frame_glyph_scale:1,background_glyph_opacity:35,frame_glyph_opacity:35,background_glyph_direction:'Up',frame_glyph_direction:'Up',lore_variants:[],active_lore_variant:'',custom_background:'',custom_frame:'',background_effect:'Scroll up-right',frame_effect:'None',background_secondary:'None',frame_secondary:'None',background_intensity:100,frame_intensity:100,background_secondary_intensity:55,frame_secondary_intensity:55,background_cycles:1,frame_cycles:1,background_secondary_cycles:1,frame_secondary_cycles:1,animation_interpolate:false,animation_frames:24,frame_ticks:2,animation_easing:'Smooth',animation_keys:[],background_keys:[],frame_keys:[],background_strip:'',frame_strip:'',title_effect:'None',text_amplitude:1.5,text_cycles:2,custom_font_png:'',custom_font_ttf:'',custom_font_chars:'',title_size:0,lore_size:8,custom_font_height:14,custom_font_ascent:11,lore:[row('An impossibly old artifact.','#d4c8bc',true),row('Worn by centuries beneath the water.','#d4c8bc',true),row(''),row('ASCENSION','#f6c96e'),row('A path to the Eternal Garden.','#c7b1e8')]};
 export const PRESETS={
  Terminus:DEFAULT,
  'Eradicator Mk II':{...DEFAULT,title:'ERADICATOR MK. II',style:'smpcore:eradicator_mk_ii_tooltip',item:'minecraft:netherite_sword',model:'smpcore:crucible',title_color:'#ff4949',title_bottom:'#9c101b',outline:'#8a151c',background:'#10080c',motif:'#2b1017',frame:'#a9272a',corners:'#530b17',pattern:'Runes',border_type:'Plain',background_effect:'None',frame_effect:'Traveling light',lore:[row('Forged from an Argent Core.','#a29a9a',true),row(''),row('Repair with Argent Cores.','#b8b0b0')]},
@@ -73,7 +73,8 @@ export function validate(d) {
  }
  if(!EASINGS.includes(d.animation_easing))throw Error('Unknown keyframe easing');
  if(!Number.isInteger(+d.animation_frames)||d.animation_frames<2||d.animation_frames>64||!Number.isInteger(+d.frame_ticks)||d.frame_ticks<1||d.frame_ticks>20)throw Error('Invalid animation duration');
- if(!Array.isArray(d.animation_keys)||d.animation_keys.length>100||d.animation_keys.some(k=>!Array.isArray(k)||k.length!==2||!Number.isInteger(+k[0])||!Number.isInteger(+k[1])||k[0]<0||k[0]>99||k[1]<0||k[1]>100))throw Error('Invalid animation keys');
+ if(typeof (d.background_gradient??false)!=='boolean'||!/^#[0-9a-f]{6}$/i.test(d.background_end??DEFAULT.background_end)||!Number.isInteger(d.background_angle??90)||(d.background_angle??90)<0||(d.background_angle??90)>360)throw Error('Invalid background gradient');
+ for(const keys of [d.animation_keys,d.background_keys??[],d.frame_keys??[]])if(!Array.isArray(keys)||keys.length>100||keys.some(k=>!Array.isArray(k)||(k.length!==2&&k.length!==3)||(k[2]!=null&&!EASINGS.includes(k[2]))||!Number.isInteger(+k[0])||!Number.isInteger(+k[1])||k[0]<0||k[0]>99||k[1]<0||k[1]>100))throw Error('Invalid animation keys');
  if(!TITLE_EFFECTS.includes(d.title_effect)||d.text_amplitude<0||d.text_amplitude>4||!Number.isInteger(+d.text_cycles)||d.text_cycles<1||d.text_cycles>12)throw Error('Invalid title motion');
  if(d.font==='Custom bitmap'&&(!d.custom_font_png||!d.custom_font_chars||new Set(Array.from(d.custom_font_chars)).size!==Array.from(d.custom_font_chars).length||d.custom_font_height<1||d.custom_font_ascent<0||d.custom_font_ascent>d.custom_font_height))throw Error('Import a bitmap font and its unique glyph characters');
  if(d.font==='Custom TTF'&&(typeof d.custom_font_ttf!=='string'||!d.custom_font_ttf||d.custom_font_ttf.length>2796204))throw Error('Import a TTF font up to 2 MiB');
@@ -164,7 +165,15 @@ export function baseSprites(d,assets={}){
  const cached=baseCache.get(d);if(cached?.assets===assets)return cached.sprites;
  const bg=canvas(100,100),frame=canvas(100,100),g=bg.getContext('2d'),f=frame.getContext('2d');
  const alpha=clamp(+d.opacity,0,255)/255;
- g.fillStyle=css(rgb(d.background),alpha);g.fillRect(8,8,84,84);
+ if(d.background_gradient){
+  const angle=(d.background_angle??90)*Math.PI/180,dx=Math.cos(angle),dy=Math.sin(angle);
+  const span=42*(Math.abs(dx)+Math.abs(dy));
+  const gradient=g.createLinearGradient(50-dx*span,50-dy*span,50+dx*span,50+dy*span);
+  gradient.addColorStop(0,css(rgb(d.background),alpha));
+  gradient.addColorStop(1,css(rgb(d.background_end??DEFAULT.background_end),alpha));
+  g.fillStyle=gradient;
+ }else g.fillStyle=css(rgb(d.background),alpha);
+ g.fillRect(8,8,84,84);
  const patternPreset=patternPresets.get(d.pattern);
  if(d.pattern!=='Solid')for(let y=8;y<92;y++)for(let x=8;x<92;x++)if(motifAt(d.pattern,x,y,patternPreset)){g.clearRect(x,y,1,1);pixel(g,x,y,css(rgb(d.motif),alpha))}
  const stroke=(inset,color)=>{f.strokeStyle=color;f.strokeRect(inset+.5,inset+.5,99-2*inset,99-2*inset)};
@@ -207,11 +216,29 @@ export function baseSprites(d,assets={}){
  const sprites={background:bg,frame};baseCache.set(d,{assets,sprites});return sprites;
 }
 function easing(t,name){return name==='Smooth'?t*t*(3-2*t):name==='Ease in'?t*t:name==='Ease out'?1-(1-t)**2:name==='Ease in-out'?(t<.5?2*t*t:1-2*(1-t)**2):name==='Sine'?(1-Math.cos(t*Math.PI))/2:name==='Step'?0:t}
-function strength(d,phase){
- const keys=Array.from(new Map(d.animation_keys.map(k=>[+k[0],+k[1]]))).sort((a,b)=>a[0]-b[0]);
- if(!keys.length)return 1;if(keys.length===1)return keys[0][1]/100;
- const ext=[[keys.at(-1)[0]-100,keys.at(-1)[1]],...keys,[keys[0][0]+100,keys[0][1]]];
- for(let i=0;i<ext.length-1;i++){const [a,av]=ext[i],[b,bv]=ext[i+1];if(a<=phase*100&&phase*100<=b)return (av+(bv-av)*easing((phase*100-a)/(b-a),d.animation_easing))/100}return 1
+export function orderedKeys(keys){
+ return [...new Map(keys.map(key=>[+key[0],key])).values()].sort((a,b)=>a[0]-b[0]);
+}
+export function keyStrength(keys,phase,fallback='Smooth'){
+ if(!keys.length)return 1;
+ if(keys.length===1)return keys[0][1]/100;
+ const positions=[keys.at(-1),...keys,keys[0]],time=phase*100;
+ for(let i=0;i<positions.length-1;i++){
+  const [a,av,curve]=positions[i],[b,bv]=positions[i+1];
+  const from=i===0?a-100:a,to=i===positions.length-2?b+100:b;
+  if(from<=time&&time<to)return (av+(bv-av)*easing((time-from)/(to-from),curve??fallback))/100;
+ }
+ return keys[0][1]/100;
+}
+const animationCurves=new WeakMap();
+function strength(d,phase,layer){
+ let curves=animationCurves.get(d);
+ if(!curves){
+  curves={animation:orderedKeys(d.animation_keys??[]),background:orderedKeys(d.background_keys??[]),frame:orderedKeys(d.frame_keys??[])};
+  animationCurves.set(d,curves);
+ }
+ const keys=curves[layer].length?curves[layer]:curves.animation;
+ return keyStrength(keys,phase,d.animation_easing);
 }
 const dirs={'Scroll up':[0,-1],'Scroll down':[0,1],'Scroll left':[-1,0],'Scroll right':[1,0],'Scroll up-right':[1,-1],'Scroll up-left':[-1,-1],'Scroll down-right':[1,1],'Scroll down-left':[-1,1]};
 function hsv(h){const f=n=>{const k=mod(n+h*6,6);return Math.round(255*(1-.75*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]}
@@ -224,7 +251,7 @@ export const layerActive=(d,layer)=>d[layer+'_effect']!=='None'||(d[layer+'_seco
 function animatePass(base,d,layer,index,assets,effect,intensity,cycles,overlay=false){
  if(effect==='None'||intensity<=0)return base;
  const out=canvas(100,100),g=out.getContext('2d',{willReadFrequently:true});g.drawImage(base,0,0);
- const master=mod(index,+d.animation_frames)/d.animation_frames,phase=mod(master*cycles,1),s=strength(d,master)*intensity;
+ const master=mod(index,+d.animation_frames)/d.animation_frames,phase=mod(master*cycles,1),s=strength(d,master,layer)*intensity;
  if(effect==='Custom strip'){const strip=assets[layer+'_strip'];if(!strip)return out;if(s>=1)g.clearRect(0,0,100,100);g.globalAlpha=s;g.drawImage(strip,0,Math.floor(phase*strip.height/100)*100,100,100,0,0,100,100);g.globalAlpha=1;return out}
  if(effect==='Glyph scroll'){
   const raw=String(d[layer+'_glyph_text']??'0123456789').toUpperCase(),chars=Array.from(raw).filter(c=>glyphs[c]||c===' ');if(!chars.length)return out;
