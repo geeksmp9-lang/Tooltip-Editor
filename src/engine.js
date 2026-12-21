@@ -1,6 +1,14 @@
 import { ZipWriter, BlobWriter, BlobReader, TextReader, configure } from '@zip.js/zip.js';
 configure({useWebWorkers:false});
 export const EFFECTS=['None','Scroll up','Scroll down','Scroll left','Scroll right','Scroll up-right','Scroll up-left','Scroll down-right','Scroll down-left','Pulse','Embers','Glitch','Color cycle','Traveling light','Shimmer','Scanline','Heartbeat','Aurora','Ripple','Sparks','Rain','Stars','Fire','Frost','Orbit','Static','Chromatic','Glyph scroll','Custom strip'];
+// Keep the full legacy catalog for importing and rendering saved designs.
+// The editor offers a smaller catalog tailored to the geometry of each sprite.
+export const BACKGROUND_EFFECTS=EFFECTS.filter(effect=>!['Traveling light','Orbit'].includes(effect));
+export const BORDER_EFFECTS=EFFECTS.filter(effect=>!effect.startsWith('Scroll ')&&!['Rain','Ripple','Scanline','Glitch'].includes(effect));
+export function effectsForLayer(layer,overlay=false){
+ const catalog=layer==='frame'?BORDER_EFFECTS:BACKGROUND_EFFECTS;
+ return overlay?catalog.filter(effect=>effect!=='Custom strip'):catalog;
+}
 export const FONTS=['Pixel','Arcade','Condensed','Heavy','Obsidian','Tech','Serif','Vanilla','Custom bitmap'];
 export const PATTERNS=['Compass','Runes','Grid','Solid','Diagonal','Checker','Circuit','Hex','Stars','Weave','Crosshatch'];
 export const BORDERS=['Crystal','Double','Plain','Beveled','Ornate','Runic','Notched','Circuit','Gold inlay','Thorn','Minimal','Dotted'];

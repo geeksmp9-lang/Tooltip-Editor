@@ -19,3 +19,6 @@ Each sprite can set its own nine-slice border width and stretch/tile mode (previ
 
 ### Preview performance
 Live playback uses a separate React component, lazy bounded frame caches and reusable text/glyph rasters. Preview playback stops when hidden or offscreen; Eco preview reduces playback sampling to at most 8 FPS without changing exported textures or animation speed. Exports still generate all authored frames.
+
+### Layer-specific effects
+Backgrounds offer directional texture scrolling and full-field effects. Borders offer perimeter lighting and effects designed for the frame. Existing designs that use an older, nonrecommended effect preserve it and display it as a legacy selection until changed. Import, renderer and export compatibility are retained.
