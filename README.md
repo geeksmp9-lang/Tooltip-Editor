@@ -16,3 +16,6 @@ Choose from 27 sprite effects, two stacked layers per sprite, independent intens
 
 ### Advanced tooltip controls
 Each sprite can set its own nine-slice border width and stretch/tile mode (preview and exported metadata). Glyph scroll procedurally animates a configurable pixel-glyph sequence, color, size, opacity, direction and cycle count. Named lore variants can be edited, previewed and exported as separate commands and lore data. Server-side code must implement actual state transitions; resource packs alone cannot switch lore based on item state.
+
+### Preview performance
+Live playback uses a separate React component, lazy bounded frame caches and reusable text/glyph rasters. Preview playback stops when hidden or offscreen; Eco preview reduces playback sampling to at most 8 FPS without changing exported textures or animation speed. Exports still generate all authored frames.

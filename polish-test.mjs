@@ -43,3 +43,8 @@ assert.equal(m.loreFor(advanced)[0].text,'Overheated!');assert((await m.command(
 const advancedZip=await pack(advanced),advancedReader=new ZipReader(new BlobReader(advancedZip));for(const e of (await advancedReader.getEntries()).filter(e=>e.filename.endsWith('.png.mcmeta'))){const j=JSON.parse(await e.getData(new TextWriter()));assert.equal(j.gui.scaling.border,12);assert.equal(j.gui.scaling.stretch_inner,false)}await advancedReader.close();
 const border=baseSprites(advanced,assets).frame;assert.notDeepEqual(animated(border,advanced,'frame',0,assets).data,border.data);assert.deepEqual(animated(border,advanced,'frame',0,assets).data,animated(border,advanced,'frame',4,assets).data);
 console.log('Advanced regression passed: legacy defaults, metadata, variant commands, validation and glyph loop.');
+
+const cacheDesign=normalize({...DEFAULT,title:'Cache test',font:'Heavy',background_effect:'Scroll up-right',background_secondary:'Stars',frame_effect:'Sparks',frame_secondary:'Frost',title_effect:'Sway'}),cacheAssets={};
+const renderer=m.createPreviewRenderer(cacheDesign,cacheAssets);const p0=renderer.render(0),p1=renderer.render(1);assert.equal(renderer.render(0),p0);assert.equal(renderer.render(1),p1);assert.notEqual(p0,p1);
+const still=m.createPreviewRenderer({...cacheDesign,background_effect:'None',background_secondary:'None',frame_effect:'None',frame_secondary:'None',title_effect:'None'},cacheAssets);assert(!still.animated);assert.equal(still.render(5),still.render(0));
+console.log('Preview cache: repeated frame reuse and static playback detection passed.');

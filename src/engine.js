@@ -124,7 +124,7 @@ const hash=(x,y,z=0)=>{let h=Math.imul(x+1,374761393)^Math.imul(y+1,668265263)^M
 export const layerActive=(d,layer)=>d[layer+'_effect']!=='None'||(d[layer+'_secondary']??'None')!=='None';
 function animatePass(base,d,layer,index,assets,effect,intensity,cycles,overlay=false){
  if(effect==='None'||intensity<=0)return base;
- const out=canvas(100,100),g=out.getContext('2d');g.drawImage(base,0,0);
+ const out=canvas(100,100),g=out.getContext('2d',{willReadFrequently:true});g.drawImage(base,0,0);
  const master=mod(index,+d.animation_frames)/d.animation_frames,phase=mod(master*cycles,1),s=strength(d,master)*intensity;
  if(effect==='Custom strip'){const strip=assets[layer+'_strip'];if(!strip)return out;if(s>=1)g.clearRect(0,0,100,100);g.globalAlpha=s;g.drawImage(strip,0,Math.floor(phase*strip.height/100)*100,100,100,0,0,100,100);g.globalAlpha=1;return out}
  if(effect==='Glyph scroll'){
@@ -143,14 +143,14 @@ function animatePass(base,d,layer,index,assets,effect,intensity,cycles,overlay=f
   }}
   return out;
  }
- const src=base.getContext('2d').getImageData(0,0,100,100),dst=g.getImageData(0,0,100,100),a=src.data,b=dst.data;
+ const dst=g.getImageData(0,0,100,100),b=dst.data,a=new Uint8ClampedArray(b);
  const tint=(i,tar,t)=>{t=clamp(t,0,1);for(let k=0;k<3;k++)b[i+k]=Math.round(b[i+k]+(tar[k]-b[i+k])*t)};
- const target=rgb(d.title_color),cool=rgb(d.corners),dark=rgb(d.background),white=[255,255,255];
+ const target=rgb(d.title_color),cool=rgb(d.corners),dark=rgb(d.background),motif=rgb(d.motif),white=[255,255,255],pulse=wave(phase),hue=hsv(phase),heartbeat=Math.max(band(circular(phase,.16),.09),.65*band(circular(phase,.32),.1));
  if(dirs[effect]&&layer==='background'){
   const margin=8,w=84,period=d.custom_background||overlay?w:20,shift=Math.floor(phase*period),[dx,dy]=dirs[effect];
   for(let y=margin;y<100-margin;y++)for(let x=margin;x<100-margin;x++){
    let i=(y*100+x)*4;
-   if(!d.custom_background&&!overlay){const c=rgb(motifAt(d.pattern,x-dx*shift,y-dy*shift)?d.motif:d.background);tint(i,c,s)}
+   if(!d.custom_background&&!overlay){const c=motifAt(d.pattern,x-dx*shift,y-dy*shift)?motif:dark;tint(i,c,s)}
    else {const from=((margin+mod(y-margin-dy*shift,w))*100+margin+mod(x-margin-dx*shift,w))*4;for(let k=0;k<4;k++)b[i+k]=Math.round(a[i+k]+(a[from+k]-a[i+k])*s)}
   }
  }else if(effect==='Glitch'){
@@ -174,19 +174,19 @@ function animatePass(base,d,layer,index,assets,effect,intensity,cycles,overlay=f
   }
  }else for(let y=0;y<100;y++)for(let x=0;x<100;x++){
   const i=(y*100+x)*4;if(!a[i+3])continue;
-  const fx=x/99,fy=y/99,dist=Math.hypot(fx-.5,fy-.5),theta=mod(Math.atan2(fy-.5,fx-.5)/TAU,1);
+  const fx=x/99,fy=y/99;
   if(dirs[effect]){const[dx,dy]=dirs[effect];tint(i,target,s*.8*band(circular((fx*dx+fy*dy)*.5,phase),.23))}
-  else if(effect==='Pulse')tint(i,target,s*.6*wave(phase));
-  else if(effect==='Heartbeat')tint(i,target,s*.9*Math.max(band(circular(phase,.16),.09),.65*band(circular(phase,.32),.1)));
-  else if(effect==='Color cycle')tint(i,hsv(phase),s*.65);
+  else if(effect==='Pulse')tint(i,target,s*.6*pulse);
+  else if(effect==='Heartbeat')tint(i,target,s*.9*heartbeat);
+  else if(effect==='Color cycle')tint(i,hue,s*.65);
   else if(effect==='Traveling light'){const edges=[y,99-x,99-y,x],side=edges.indexOf(Math.min(...edges)),p=[x,99+y,297-x,396-y][side]/396;tint(i,target,band(circular(p,phase),.17)*s);tint(i,white,band(circular(p,phase),.035)*s*.6)}
   else if(effect==='Shimmer')tint(i,white,s*.7*band(circular((fx+fy)*.5,phase),.12));
   else if(effect==='Scanline')tint(i,target,s*.8*band(circular(fy,phase),.07));
   else if(effect==='Aurora'){tint(i,cool,s*.55*wave(phase+fx*.7+fy*.3));tint(i,target,s*.40*wave(phase-fy*.9+fx*.2))}
-  else if(effect==='Ripple')tint(i,target,s*.65*band(circular(dist*1.8,phase),.23));
+  else if(effect==='Ripple')tint(i,target,s*.65*band(circular(Math.hypot(fx-.5,fy-.5)*1.8,phase),.23));
   else if(effect==='Fire'){const heat=wave(phase+fy*2+Math.sin(fx*TAU*3)*.17);tint(i,target,s*heat*(.2+.65*fy));tint(i,[255,190,70],s*.2*heat*fy)}
   else if(effect==='Frost'){tint(i,cool,s*.65*wave(phase+(fx-fy)*.7));tint(i,white,s*.38*band(circular((fx+fy)*.5,phase),.12))}
-  else if(effect==='Orbit')tint(i,target,s*.9*band(circular(theta,phase),.18));
+  else if(effect==='Orbit')tint(i,target,s*.9*band(circular(mod(Math.atan2(fy-.5,fx-.5)/TAU,1),phase),.18));
   else if(effect==='Static')tint(i,hash(x,y,Math.floor(phase*24))>.8?target:dark,s*.24*hash(x,y,Math.floor(phase*24)));
   else if(effect==='Chromatic'){tint(i,hsv(phase+fx*.35),s*.55*wave(phase+fy*.45))}
  }
@@ -253,15 +253,56 @@ export function textImage(text,color,italic=false,bold=false,ascii=null){
 }
 function inkWidth(c){const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let right=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(p[(y*c.width+x)*4+3])right=Math.max(right,x+1);return right}
 function crop(c,w){const out=canvas(w,c.height);out.getContext('2d').drawImage(c,0,0);return out}
-function titleImage(d,atlas,index,ascii){
+function titleParts(d,atlas,ascii){
  const chars=Array.from(builtinFont(d.font)?d.title.toUpperCase():d.title),parts=[];
  for(const ch of chars){if(ch===' '){parts.push(canvas(4,14));continue}const at=atlas?.chars.indexOf(ch)??-1;if(at<0){parts.push(textImage(ch,d.title_color,false,false,ascii));continue}const w=atlas.canvas.width/atlas.chars.length,h=atlas.canvas.height,glyph=canvas(w,h);glyph.getContext('2d').drawImage(atlas.canvas,at*w,0,w,h,0,0,w,h);const width=Math.max(1,inkWidth(glyph));const c=canvas(Math.max(1,Math.round(width*atlas.height/h)),atlas.height),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(glyph,0,0,width,h,0,0,c.width,c.height);parts.push(c)}
+ return parts;
+}
+function titleImage(d,parts,index){
  const pad=motion(d)?5:0,out=canvas(Math.max(1,parts.reduce((a,b)=>a+b.width+1,0)+pad*2),Math.max(12,...parts.map(x=>x.height))+pad*2),g=out.getContext('2d');let x=pad;parts.forEach((p,i)=>{const[dx,dy]=offset(d,index/d.animation_frames,i);g.drawImage(p,x+Math.round(dx),pad+Math.round(dy));x+=p.width+1});return out
 }
-export function nineSlice(src,w,h,b,stretch){const c=canvas(w,h),g=c.getContext('2d');g.imageSmoothingEnabled=false;const s=[0,b,100-b,100],dx=[0,b,w-b,w],dy=[0,b,h-b,h];for(let y=0;y<3;y++)for(let x=0;x<3;x++){let sx=s[x],sy=s[y],sw=s[x+1]-sx,sh=s[y+1]-sy,tw=dx[x+1]-dx[x],th=dy[y+1]-dy[y];if(tw<=0||th<=0)continue;if(stretch)g.drawImage(src,sx,sy,sw,sh,dx[x],dy[y],tw,th);else for(let yy=0;yy<th;yy+=sh)for(let xx=0;xx<tw;xx+=sw){const a=Math.min(sw,tw-xx),b=Math.min(sh,th-yy);g.drawImage(src,sx,sy,a,b,dx[x]+xx,dy[y]+yy,a,b)}}return c}
+function drawNineSlice(g,src,w,h,b,stretch){
+ g.imageSmoothingEnabled=false;const s=[0,b,100-b,100],dx=[0,b,w-b,w],dy=[0,b,h-b,h];
+ for(let y=0;y<3;y++)for(let x=0;x<3;x++){
+  const sx=s[x],sy=s[y],sw=s[x+1]-sx,sh=s[y+1]-sy,tw=dx[x+1]-dx[x],th=dy[y+1]-dy[y];if(tw<=0||th<=0)continue;
+  if(stretch)g.drawImage(src,sx,sy,sw,sh,dx[x],dy[y],tw,th);
+  else for(let yy=0;yy<th;yy+=sh)for(let xx=0;xx<tw;xx+=sw){const a=Math.min(sw,tw-xx),b=Math.min(sh,th-yy);g.drawImage(src,sx,sy,a,b,dx[x]+xx,dy[y]+yy,a,b)}
+ }
+}
+export function nineSlice(src,w,h,b,stretch){const c=canvas(w,h);drawNineSlice(c.getContext('2d'),src,w,h,b,stretch);return c}
+export const previewAnimated=d=>layerActive(d,'background')||layerActive(d,'frame')||motion(d);
+// Each immutable editor design gets its own lazily populated preview cache.
+// Sprite caches are bounded by 64 frames; complete frame caching is capped at 12 MiB.
+export function createPreviewRenderer(d,assets={},ascii=null){
+ const atlas=fontAtlas(d,assets),parts=titleParts(d,atlas,ascii),staticTitle=titleImage(d,parts,0);
+ const lore=loreFor(d).map(r=>textImage(r.text,r.color,r.italic,r.bold,ascii));
+ const rows=[staticTitle,...lore],bgScale=scalingFor(d,'background'),frameScale=scalingFor(d,'frame'),minSize=2*Math.max(bgScale.border,frameScale.border)+1;
+ const w=Math.max(42,minSize,...rows.map(r=>r.width+24)),h=Math.max(36,minSize,rows.reduce((a,r)=>a+r.height+1,26));
+ const bases=baseSprites(d,assets),count=clamp(Math.floor(+d.animation_frames)||2,2,64),frames=new Map(),spriteFrames={background:new Map(),frame:new Map()};
+ const active=previewAnimated(d),cacheFull=w*h*4*(active?count:1)<=12*1024*1024;
+ // Static text is rasterized once. The title can still move independently.
+ const loreCanvas=canvas(w,h),lg=loreCanvas.getContext('2d');let y=12+staticTitle.height+2;
+ for(const r of lore){lg.drawImage(r,12,y);y+=r.height+1}
+ function sprite(layer,i){if(!layerActive(d,layer))return bases[layer];const cache=spriteFrames[layer];if(!cache.has(i))cache.set(i,animated(bases[layer],d,layer,i,assets));return cache.get(i)}
+ // Very large designs reuse one working canvas rather than keeping all full-size frames.
+ const work=cacheFull?null:canvas(w,h);
+ function render(index){
+  const i=active?mod(Math.floor(index)||0,count):0;
+  if(cacheFull&&frames.has(i))return frames.get(i);
+  const out=work??canvas(w,h),g=out.getContext('2d');g.clearRect(0,0,w,h);
+  drawNineSlice(g,sprite('background',i),w,h,bgScale.border,bgScale.stretch);
+  drawNineSlice(g,sprite('frame',i),w,h,frameScale.border,frameScale.stretch);
+  g.drawImage(loreCanvas,0,0);g.drawImage(motion(d)&&i!==0?titleImage(d,parts,i):staticTitle,12,12);
+  if(cacheFull)frames.set(i,out);
+  return out;
+ }
+ return {render,width:w,height:h,animated:active};
+}
+const previewCache=new WeakMap();
 export function preview(d,index,assets={},ascii=null){
- const atlas=fontAtlas(d,assets),rows=[titleImage(d,atlas,index,ascii),...loreFor(d).map(r=>textImage(r.text,r.color,r.italic,r.bold,ascii))],bgScale=scalingFor(d,'background'),frameScale=scalingFor(d,'frame'),minSize=2*Math.max(bgScale.border,frameScale.border)+1,w=Math.max(42,minSize,...rows.map(r=>r.width+24)),h=Math.max(36,minSize,rows.reduce((a,r)=>a+r.height+1,26));
- const bases=baseSprites(d,assets),bg=animated(bases.background,d,'background',index,assets),frame=animated(bases.frame,d,'frame',index,assets),c=nineSlice(bg,w,h,bgScale.border,bgScale.stretch),g=c.getContext('2d');g.drawImage(nineSlice(frame,w,h,frameScale.border,frameScale.stretch),0,0);let y=12;rows.forEach((r,i)=>{g.drawImage(r,12,y);y+=r.height+(i===0?2:1)});return c
+ let cached=previewCache.get(d);
+ if(!cached||cached.assets!==assets||cached.ascii!==ascii){cached={assets,ascii,renderer:createPreviewRenderer(d,assets,ascii)};previewCache.set(d,cached)}
+ return cached.renderer.render(index);
 }
 const png=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed')),'image/png'));
 const metadata=(b,stretch)=>({gui:{scaling:{type:'nine_slice',width:100,height:100,border:b,stretch_inner:stretch}}});

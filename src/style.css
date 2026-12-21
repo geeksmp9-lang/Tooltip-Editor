@@ -17,3 +17,5 @@
 @media(max-width:760px){.workspace>aside>.inspector{max-height:60vh;overflow-y:auto;overscroll-behavior:contain}}
 
 .scaling-controls,.lore-variants{display:flex;flex-direction:column;gap:10px;padding:11px;border:1px solid var(--line);border-radius:6px;background:#171a20}.lore-variants .note{margin:0}
+
+.preview-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.eco-mode{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;white-space:nowrap}.eco-mode input[type=checkbox]{accent-color:var(--accent);height:14px!important;width:14px!important;padding:0!important}
